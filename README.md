@@ -19,12 +19,12 @@ It is built the way a real BI engagement is built. A business briefing comes fir
 | --- | --- |
 | **Source** | `WideWorldImporters` (SQL Server 2025 Express): 33 of its 48 tables, from orders and invoices to stock movements and cold-chain sensor readings |
 | **Target** | `WWI_BI` (SQL Server 2025 Developer), four schemas: `stage` → `etl` → `dw` → `rpt` |
-| **Model** | 10 facts (transaction, accumulating snapshot, periodic snapshot) · 14 dimensions (3 with SCD2 history) · 1 bridge · 25 reporting views |
-| **SSIS** | 12 packages, 33 data flows, one master package, project deployment model, SSISDB environment |
-| **T-SQL** | 19 stored procedures, all set-based and idempotent |
+| **Model** | 10 facts (transaction, accumulating snapshot, periodic snapshot) · 14 dimensions (3 with SCD2 history) · 1 bridge · 27 reporting views · yearly KPI targets |
+| **SSIS** | 13 packages, 33 data flows, one master package, project deployment model, SSISDB environment |
+| **T-SQL** | 20 stored procedures, all set-based and idempotent |
 | **Volume** | ~6.8 million sensor readings · 256,544 invoice lines · 1.39 million daily stock snapshots |
-| **Run time** | Full load ≈ 6 minutes · incremental load ≈ 1–1.5 minutes (laptop, SQL Server Developer) |
-| **Quality** | 8 automated checks; the batch fails, and the watermarks stay put, if a check fails |
+| **Run time** | Full load ≈ 6 minutes · incremental load ≈ 0.5–1.5 minutes (laptop, SQL Server Developer) |
+| **Quality** | 10 automated checks; the batch fails, and the watermarks stay put, if a check fails |
 | **Operations** | Deployed to SSISDB, daily SQL Server Agent job, every run logged per step |
 
 ---
@@ -71,8 +71,8 @@ flowchart LR
     subgraph BI["BI instance · DEV · database WWI_BI"]
         STG["stage<br/>33 raw tables<br/>full · delta · append-only"]
         DW["dw<br/>14 dimensions · 1 bridge<br/>10 facts"]
-        RPT["rpt<br/>25 views"]
-        ETL[["etl<br/>LoadBatch · LoadLog<br/>Watermark · Parameter<br/>19 procedures"]]
+        RPT["rpt<br/>27 views"]
+        ETL[["etl<br/>LoadBatch · LoadLog<br/>Watermark · Parameter<br/>20 procedures"]]
     end
     PBI(["Power BI<br/>semantic model"])
 
@@ -103,14 +103,15 @@ flowchart TB
     D21 --> D22["22 Dim History<br/>SCD2 + bridge"]
     D22 --> F30["30 Fact Transaction<br/>6 facts in parallel"]
     F30 --> F31["31 Fact Accumulating<br/>order fulfilment"] & F32["32 Fact Snapshot<br/>3 facts in parallel"]
-    F31 & F32 --> V["90 Validate<br/>8 checks"]
+    F31 & F32 --> S40["40 Semantic Prep<br/>KPI targets"]
+    S40 --> V["90 Validate<br/>10 checks"]
     V --> E["End batch<br/>move watermarks"]
     S -. OnError .-> X["etl.usp_FailBatch<br/>batch = Failed, watermarks unchanged"]
 ```
 
 The same flow, as built in Visual Studio (`00_Master.dtsx`):
 
-<p align="center"><img src="images/00_master_control_flow.png" alt="00_Master control flow in Visual Studio: start batch, four stage packages in parallel, dimensions, facts, validation and end batch" width="820"></p>
+<p align="center"><img src="images/00_master_control_flow.png" alt="00_Master control flow in Visual Studio: start batch, four stage packages in parallel, dimensions, facts, KPI targets, validation and end batch" width="820"></p>
 
 Each source table has its own Sequence Container: **Begin extract** (empty the stage table, read the extraction window) → **Data Flow** (OLE DB source to fast-load destination) → **End extract** (log the row count). The containers have no constraints between them, so SSIS runs them in parallel.
 
@@ -179,8 +180,32 @@ These are the details that make the difference between a demo and a pipeline som
 | Unknown members | `-1` keys per fact and role | WARN | ✅ 0 |
 | Tax assumption | total incl. tax = total excl. tax + tax | WARN | ✅ 0 |
 | One invoice per order | assumption behind the accumulating snapshot | WARN | ✅ 0 |
+| Backorder flags | `IsBackorder` / `HasBackorder` agree with `BackorderOrderID` | FAIL | added later · ✅ 0 in batch 6 |
+| KPI targets | every year after the first has its 6 targets | WARN | added later · ✅ 0 in batch 6 |
 
 Every check is written to `etl.LoadLog`, with its name, the offending row count and its status.
+
+## KPI layer for Power BI
+
+`sql/10_semantic_layer.sql` prepares what the semantic model needs, and each number has one place where it is calculated:
+
+| Where | What | Why |
+| --- | --- | --- |
+| `dw` / `rpt` | Additive bases at the grain of the fact, such as `FirstPickQuantity`, `IsDue` and `DeliveryStatus` | They can be summed under any filter |
+| `dw.KpiTarget` | Yearly targets for 6 KPIs, calculated by package `40_Semantic_Prep` from the previous year (revenue +5 %, configurable; ratios keep their level). A target set by hand (`IsManual = 1`) is never overwritten | The source has no targets |
+| DAX | Ratios, year over year, actual against target | A stored percentage cannot be summed or averaged correctly |
+
+## What this data can and cannot answer
+
+Before any dashboard, each KPI was tested against the loaded data and against the source code of Microsoft's data simulator. Reconciling with the source proves that the load is right, not that the source makes sense.
+
+| Finding | Evidence | Decision |
+| --- | --- | --- |
+| `Orders.BackorderOrderID` works the opposite way to its documented description: it sits on the original order and points to the new one | 8,498 orders point to a newer order, 0 to an older one | Flags corrected in the load and protected by a FAIL check |
+| Recorded movements do not explain the stock on hand | 218 of 227 items received 25,569 units and issued 9.7 million | No stock value, turnover or days of cover in the report |
+| Purchases are distorted | 9 items hold $1,199 M of purchases, against $194 M of total revenue | No supplier spend in the report |
+| Some questions have no signal | Every invoice is paid after 1 day; no late purchase line; no price or cost change | Documented here instead of shown as flat charts |
+| Fulfilment has a real story | Orders picked on the order date: 100 % on time, in 1 day. Picked later: 0 % on time, 75 days on average | First-pick fill rate, backorder rate and on-time delivery become the core service KPIs |
 
 ## Results
 
@@ -204,6 +229,8 @@ Rows after the first Full load, from 2013-01-01 to 2016-10-18 of simulated activ
 | Batch 2 | Full | Visual Studio | ≈ 6 min | Succeeded, 8/8 checks passed |
 | Batch 3 | Incremental | SSISDB catalog | ≈ 1.5 min | Succeeded |
 | Batch 4 | Incremental | SQL Server Agent job | 47 s | Succeeded |
+| Batch 5 | Incremental | Visual Studio | ≈ 3 min, about 100 s of it waiting for a memory grant (since fixed) | Succeeded, 10/10 checks passed |
+| Batch 6 | Incremental | SQL Server Agent job | 31 s | Succeeded, 10/10 checks passed |
 
 ---
 
@@ -218,12 +245,13 @@ Rows after the first Full load, from 2013-01-01 to 2016-10-18 of simulated activ
 │   └── presentations/                two interactive HTML decks (business areas; pipeline and model)
 ├── sql/
 │   ├── 00_04_setup.sql               database, schemas, control tables, stage, dw, rpt views
-│   ├── 05_etl_procedures.sql         the 19 etl.usp_* procedures called by SSIS
+│   ├── 05_etl_procedures.sql         the 20 etl.usp_* procedures called by SSIS
 │   ├── 07_agent_job.sql              SQL Server Agent job + least-privilege source login
+│   ├── 10_semantic_layer.sql         KPI target table and the rpt views adjusted for Power BI
 │   └── walkthrough/                  every step of the pipeline as plain, commented T-SQL
 ├── ssis/
 │   ├── WWI_BI_ETL.slnx
-│   └── WWI_BI_ETL/                   SSIS project: 12 packages, 2 connection managers, parameters
+│   └── WWI_BI_ETL/                   SSIS project: 13 packages, 2 connection managers, parameters
 └── tools/
     ├── gen_ssis.py                   generates the .dtsx packages from the DDL and the extraction queries
     ├── gen_procs.py                  generates 05_etl_procedures.sql from the walkthrough
@@ -235,7 +263,7 @@ Rows after the first Full load, from 2013-01-01 to 2016-10-18 of simulated activ
 
 **Prerequisites:** SQL Server 2025 (Developer or higher for SSIS and Agent), with the [WideWorldImporters backup](https://github.com/microsoft/sql-server-samples/releases/tag/wide-world-importers-v1.0) restored on the source instance. You also need SSMS and Visual Studio with *SQL Server Integration Services Projects 2022+*. Instance names in the scripts: source `localhost\SQLEXPRESS`, target `localhost\DEV`.
 
-1. **Create the warehouse.** Run [`sql/00_04_setup.sql`](sql/00_04_setup.sql), then [`sql/05_etl_procedures.sql`](sql/05_etl_procedures.sql), on the target.
+1. **Create the warehouse.** Run [`sql/00_04_setup.sql`](sql/00_04_setup.sql), then [`sql/05_etl_procedures.sql`](sql/05_etl_procedures.sql) and [`sql/10_semantic_layer.sql`](sql/10_semantic_layer.sql), on the target.
 2. **Open and build.** Open [`ssis/WWI_BI_ETL.slnx`](ssis) in Visual Studio and adjust the two connection managers if your instance names differ. Then *Build → Rebuild Solution*.
 3. **First load.** Set `pLoadMode = Full` and run `00_Master.dtsx`.
 4. **Deploy.** Run `python tools/make_deploy_script.py` and execute the generated `sql/06_deploy_to_ssisdb.sql`. It creates the folder, the project, the `DEV` environment and the parameter bindings.
@@ -255,7 +283,7 @@ Prefer to understand before running? [`sql/walkthrough/`](sql/walkthrough) runs 
 
 ## Roadmap
 
-- Power BI semantic model on the `rpt` views, with DAX for semi-additive measures (balances, stock)
+- Power BI semantic model and report on the `rpt` views, in a repository of its own
 - Fiscal calendar. WWI's financial year starts on 1 November; the current `DimDate` uses the calendar year.
 - Extend the source data with the WWI data-load simulator, to exercise the incremental path with real daily deltas
 - CI: build the `.ispac` and deploy it to SSISDB from a pipeline

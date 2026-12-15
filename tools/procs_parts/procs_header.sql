@@ -20,6 +20,7 @@
      30_Fact_Transaction -> etl.usp_LoadFactSale ... etl.usp_LoadFactStockMovement
      31_Fact_Accumulating-> etl.usp_LoadFactOrderFulfilment
      32_Fact_Snapshot    -> etl.usp_LoadFactCustomerBalanceDaily, StockDaily, TemperatureHourly
+     40_Semantic_Prep    -> etl.usp_LoadKpiTarget (table created by sql/10_semantic_layer.sql)
      90_Validate         -> etl.usp_Validate
    ===================================================================================== */
 USE WWI_BI;

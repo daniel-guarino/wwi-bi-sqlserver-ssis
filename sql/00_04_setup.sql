@@ -1094,7 +1094,7 @@ CREATE TABLE dw.FactOrderLine (
     PackageTypeKey           int NOT NULL CONSTRAINT FK_dw_FactOrderLine_Package    REFERENCES dw.DimPackageType (PackageTypeKey),
     OrderID                  int NOT NULL,                        -- degenerate
     OrderLineID              int NOT NULL CONSTRAINT UQ_dw_FactOrderLine_Line UNIQUE,  -- grain key
-    BackorderOrderID         int NULL,                            -- degenerate: the original order, when this order IS a backorder
+    BackorderOrderID         int NULL,                            -- degenerate: the NEW order created for the missing items of this order
     IsBackorder              bit NOT NULL,                        -- this order is a backorder of another
     HasBackorder             bit NOT NULL,                        -- this order generated a backorder (question 6)
     OrderedQuantity          int NOT NULL,                        -- additive

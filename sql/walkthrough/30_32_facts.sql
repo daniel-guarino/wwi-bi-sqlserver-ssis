@@ -124,7 +124,7 @@ SELECT ol.OrderLineID, ol.OrderID, o.BackorderOrderID,
        COALESCE(sp.EmployeeKey, -1)    AS SalespersonKey,
        COALESCE(pk.EmployeeKey, -1)    AS PickerKey,
        COALESCE(pt.PackageTypeKey, -1) AS PackageTypeKey,
-       IIF(o.BackorderOrderID IS NOT NULL, 1, 0) AS IsBackorder,   -- this order was created as a backorder
+       0 AS IsBackorder,               -- both backorder flags are set by the last UPDATE of this section
        ol.Quantity                     AS OrderedQuantity,
        ol.PickedQuantity,
        ol.Quantity - ol.PickedQuantity AS UnfilledQuantity,
@@ -139,7 +139,7 @@ LEFT JOIN dw.DimEmployee sp       ON sp.PersonID = o.SalespersonPersonID
 LEFT JOIN dw.DimEmployee pk       ON pk.PersonID = o.PickedByPersonID
 LEFT JOIN dw.DimPackageType pt    ON pt.PackageTypeID = ol.PackageTypeID;
 
-SELECT COUNT(*) AS IncomingRows, SUM(IsBackorder) AS BackorderLines, SUM(UnfilledQuantity) AS UnitsNotPicked FROM #OrderLine;
+SELECT COUNT(*) AS IncomingRows, SUM(UnfilledQuantity) AS UnitsNotPicked FROM #OrderLine;
 
 MERGE dw.FactOrderLine AS t
 USING #OrderLine AS s ON t.OrderLineID = s.OrderLineID
@@ -159,21 +159,28 @@ VALUES
      s.PackageTypeKey, s.OrderID, s.OrderLineID, s.BackorderOrderID, s.IsBackorder, 0, s.OrderedQuantity, s.PickedQuantity,
      s.UnfilledQuantity, s.UnitPrice, s.TaxRate, s.OrderValueExcludingTax, @LoadBatchID);
 
--- HasBackorder (question 6): an order "generated a backorder" when another order points to it
--- through BackorderOrderID. The backorder can arrive in a LATER batch than the original, so
--- this flag is recomputed over the whole fact, changing only rows whose value differs.
+-- Backorder flags (question 6), recomputed over the whole fact, changing only rows that differ.
+-- In the source, BackorderOrderID sits on the ORIGINAL order and holds the number of the NEW
+-- order created for the missing items (the opposite of Microsoft's column description):
+--   HasBackorder = this order generated a backorder  (its BackorderOrderID is filled)
+--   IsBackorder  = this order IS a backorder         (another order points to it)
 UPDATE f
-SET HasBackorder = x.NewFlag, LoadBatchID = @LoadBatchID, LoadedAt = SYSDATETIME()
-FROM dw.FactOrderLine f
-CROSS APPLY (SELECT IIF(EXISTS (SELECT 1 FROM dw.FactOrderLine b WHERE b.BackorderOrderID = f.OrderID), 1, 0) AS NewFlag) x
-WHERE f.HasBackorder <> x.NewFlag;
+SET IsBackorder = x.NewIsBackorder, HasBackorder = x.NewHasBackorder, LoadBatchID = @LoadBatchID, LoadedAt = SYSDATETIME()
+FROM dw.FactOrderLine AS f
+LEFT JOIN (SELECT DISTINCT BackorderOrderID FROM dw.FactOrderLine WHERE BackorderOrderID IS NOT NULL) AS b
+       ON b.BackorderOrderID = f.OrderID
+CROSS APPLY (SELECT IIF(b.BackorderOrderID IS NOT NULL, 1, 0) AS NewIsBackorder,
+                    IIF(f.BackorderOrderID IS NOT NULL, 1, 0) AS NewHasBackorder) AS x
+WHERE f.IsBackorder <> x.NewIsBackorder OR f.HasBackorder <> x.NewHasBackorder
+OPTION (MAXDOP 1);   -- a serial plan needs a much smaller memory grant (this step once waited ~100 s for one)
 GO
 
 -- CHECK: fill rate and backorder rate by year
 SELECT d.[Year],
        COUNT(DISTINCT f.OrderID) AS Orders,
        CAST(1.0 * SUM(f.PickedQuantity) / NULLIF(SUM(f.OrderedQuantity), 0) AS decimal(6,4)) AS FillRate,
-       CAST(1.0 * COUNT(DISTINCT IIF(f.HasBackorder = 1, f.OrderID, NULL)) / COUNT(DISTINCT f.OrderID) AS decimal(6,4)) AS BackorderRate
+       CAST(1.0 * COUNT(DISTINCT IIF(f.IsBackorder = 0 AND f.HasBackorder = 1, f.OrderID, NULL))
+            / COUNT(DISTINCT IIF(f.IsBackorder = 0, f.OrderID, NULL)) AS decimal(6,4)) AS BackorderRate
 FROM dw.FactOrderLine f JOIN dw.DimDate d ON d.DateKey = f.OrderDateKey
 GROUP BY d.[Year] ORDER BY d.[Year];
 GO

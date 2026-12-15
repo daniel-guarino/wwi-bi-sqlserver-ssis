@@ -69,6 +69,7 @@ facts=[(1,'usp_LoadFactSale','30_Fact_Transaction','30.1  FactSale, grain: one i
  (19,'usp_LoadFactStockDaily','32_Fact_Snapshot','32.2  FactStockDaily, grain: one stock item x day.'),
  (21,'usp_LoadFactTemperatureHourly','32_Fact_Snapshot','32.3  FactTemperatureHourly, grain: one sensor x hour.')]
 for i,n,p,d in facts: out.append(wrap(n,p,d,c30[i]))
+out.append(open(P/'procs_semantic.sql').read())
 out.append(open(P/'procs_validate.sql').read())
 out.append(open(P/'procs_footer.sql').read())
 open(ROOT/'sql'/'05_etl_procedures.sql','w').write('\n'.join(out))

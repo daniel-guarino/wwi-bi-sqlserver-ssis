@@ -389,6 +389,7 @@ MODEL={
  '31_Fact_Accumulating':('Order fulfilment accumulating snapshot.',[('FactOrderFulfilment',proc('usp_LoadFactOrderFulfilment'),40,40)],[]),
  '32_Fact_Snapshot':('Periodic snapshots, loaded in parallel.',[
     ('FactCustomerBalanceDaily',proc('usp_LoadFactCustomerBalanceDaily'),40,40),('FactStockDaily',proc('usp_LoadFactStockDaily'),300,40),('FactTemperatureHourly',proc('usp_LoadFactTemperatureHourly'),560,40)],[]),
+ '40_Semantic_Prep':('KPI targets per year for the Power BI semantic model.',[('KpiTarget',proc('usp_LoadKpiTarget'),40,40)],[]),
  '90_Validate':('Reconciliation and data quality checks; fails the batch on a FAIL rule.',[('Validate',proc('usp_Validate'),40,40)],[]),
 }
 for n,(d,t,l) in MODEL.items():
@@ -406,13 +407,15 @@ seq=[('20 Dim Static','20_Dim_Static',400,220),('21 Dim Reference','21_Dim_Refer
 for s,p,x,y in seq: mt.append((s,(lambda p,s: lambda r: pkgtask(r,s,p))(p,s),x,y))
 mt+= [('31 Fact Accumulating',lambda r: pkgtask(r,'31 Fact Accumulating','31_Fact_Accumulating'),270,560),
       ('32 Fact Snapshot',lambda r: pkgtask(r,'32 Fact Snapshot','32_Fact_Snapshot'),530,560),
-      ('90 Validate',lambda r: pkgtask(r,'90 Validate','90_Validate'),400,660),
-      ('End batch',lambda r: sqltask_p(r,'End batch','EXEC etl.usp_EndBatch;',desc='Move the watermarks and mark the batch Succeeded'),400,760)]
+      ('40 Semantic Prep',lambda r: pkgtask(r,'40 Semantic Prep','40_Semantic_Prep'),400,660),
+      ('90 Validate',lambda r: pkgtask(r,'90 Validate','90_Validate'),400,760),
+      ('End batch',lambda r: sqltask_p(r,'End batch','EXEC etl.usp_EndBatch;',desc='Move the watermarks and mark the batch Succeeded'),400,860)]
 ml=[('Start batch',s) for s in ['Stage Application','Stage Sales','Stage Purchasing','Stage Warehouse']]
 ml+=[(s,'20 Dim Static') for s in ['Stage Application','Stage Sales','Stage Purchasing','Stage Warehouse']]
 ml+=[('20 Dim Static','21 Dim Reference'),('21 Dim Reference','22 Dim History'),('22 Dim History','30 Fact Transaction'),
      ('30 Fact Transaction','31 Fact Accumulating'),('30 Fact Transaction','32 Fact Snapshot'),
-     ('31 Fact Accumulating','90 Validate'),('32 Fact Snapshot','90 Validate'),('90 Validate','End batch')]
+     ('31 Fact Accumulating','40 Semantic Prep'),('32 Fact Snapshot','40 Semantic Prep'),
+     ('40 Semantic Prep','90 Validate'),('90 Validate','End batch')]
 eh_ref='Package.EventHandlers[OnError]'
 handlers=f'''
   <DTS:EventHandlers>
@@ -426,7 +429,7 @@ handlers=f'''
       </DTS:Executables>
     </DTS:EventHandler>
   </DTS:EventHandlers>'''
-open(f'{OUT}/00_Master.dtsx','w').write(flowpackage('00_Master','Runs the whole WWI_BI pipeline: start batch, 4 stage packages in parallel, dimensions, facts, validation, end batch.',mt,ml,mvars,handlers))
+open(f'{OUT}/00_Master.dtsx','w').write(flowpackage('00_Master','Runs the whole WWI_BI pipeline: start batch, 4 stage packages in parallel, dimensions, facts, KPI targets, validation, end batch.',mt,ml,mvars,handlers))
 
 params=f'''<?xml version="1.0"?>
 <SSIS:Parameters xmlns:SSIS="www.microsoft.com/SqlServer/SSIS">

@@ -40,6 +40,7 @@
           <SSIS:Package SSIS:Name="30_Fact_Transaction.dtsx" SSIS:EntryPoint="0" />
           <SSIS:Package SSIS:Name="31_Fact_Accumulating.dtsx" SSIS:EntryPoint="0" />
           <SSIS:Package SSIS:Name="32_Fact_Snapshot.dtsx" SSIS:EntryPoint="0" />
+          <SSIS:Package SSIS:Name="40_Semantic_Prep.dtsx" SSIS:EntryPoint="0" />
           <SSIS:Package SSIS:Name="90_Validate.dtsx" SSIS:EntryPoint="0" />
         </SSIS:Packages>
         <SSIS:ConnectionManagers>
@@ -357,7 +358,7 @@
                 </SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionGUID">{98F2792A-D101-54CD-A196-80E069D247C0}</SSIS:Property>
                 <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
-                <SSIS:Property SSIS:Name="Description">Runs the whole WWI_BI pipeline: start batch, 4 stage packages in parallel, dimensions, facts, validation, end batch.</SSIS:Property>
+                <SSIS:Property SSIS:Name="Description">Runs the whole WWI_BI pipeline: start batch, 4 stage packages in parallel, dimensions, facts, KPI targets, validation, end batch.</SSIS:Property>
                 <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
               </SSIS:Properties>
               <SSIS:Parameters />
@@ -518,6 +519,22 @@
                 <SSIS:Property SSIS:Name="VersionGUID">{13E6B038-4409-51F3-9AC5-1A2E5DD77B4C}</SSIS:Property>
                 <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
                 <SSIS:Property SSIS:Name="Description">Periodic snapshots, loaded in parallel.</SSIS:Property>
+                <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
+              </SSIS:Properties>
+              <SSIS:Parameters />
+            </SSIS:PackageMetaData>
+            <SSIS:PackageMetaData SSIS:Name="40_Semantic_Prep.dtsx">
+              <SSIS:Properties>
+                <SSIS:Property SSIS:Name="ID">{733C61F2-3D57-5B7D-A5F6-F69B09880F55}</SSIS:Property>
+                <SSIS:Property SSIS:Name="Name">40_Semantic_Prep</SSIS:Property>
+                <SSIS:Property SSIS:Name="VersionMajor">1</SSIS:Property>
+                <SSIS:Property SSIS:Name="VersionMinor">0</SSIS:Property>
+                <SSIS:Property SSIS:Name="VersionBuild">0</SSIS:Property>
+                <SSIS:Property SSIS:Name="VersionComments">
+                </SSIS:Property>
+                <SSIS:Property SSIS:Name="VersionGUID">{31FB1476-1A56-53B9-BC71-82A44319BCA7}</SSIS:Property>
+                <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
+                <SSIS:Property SSIS:Name="Description">KPI targets per year for the Power BI semantic model.</SSIS:Property>
                 <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
               </SSIS:Properties>
               <SSIS:Parameters />

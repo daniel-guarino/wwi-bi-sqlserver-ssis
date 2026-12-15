@@ -5,7 +5,7 @@
   DTS:CreationName="Microsoft.Package"
   DTS:CreatorComputerName="DGUARINO-PC"
   DTS:CreatorName="DGUARINO-PC\daniel"
-  DTS:Description="Runs the whole WWI_BI pipeline: start batch, 4 stage packages in parallel, dimensions, facts, validation, end batch."
+  DTS:Description="Runs the whole WWI_BI pipeline: start batch, 4 stage packages in parallel, dimensions, facts, KPI targets, validation, end batch."
   DTS:DTSID="{F9765D5B-0134-57B0-8BB0-21A8489F6661}"
   DTS:ExecutableType="Microsoft.Package"
   DTS:LastModifiedProductVersion="17.0.1016.0"
@@ -121,6 +121,15 @@
         </ExecutePackageTask>
       </DTS:ObjectData>
     </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\40 Semantic Prep" DTS:CreationName="Microsoft.ExecutePackageTask" DTS:Description="Run 40_Semantic_Prep" DTS:DTSID="{0543258C-633A-565F-A83F-3827AD80C508}" DTS:ExecutableType="Microsoft.ExecutePackageTask" DTS:LocaleID="-1" DTS:ObjectName="40 Semantic Prep" DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <UseProjectReference>True</UseProjectReference>
+          <PackageName>40_Semantic_Prep.dtsx</PackageName>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
     <DTS:Executable DTS:refId="Package\90 Validate" DTS:CreationName="Microsoft.ExecutePackageTask" DTS:Description="Run 90_Validate" DTS:DTSID="{47E7DC2A-C77B-5C47-8320-3110A77B2E46}" DTS:ExecutableType="Microsoft.ExecutePackageTask" DTS:LocaleID="-1" DTS:ObjectName="90 Validate" DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
       <DTS:Variables />
       <DTS:ObjectData>
@@ -152,9 +161,10 @@
     <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 10]" DTS:CreationName="" DTS:DTSID="{CBD80B9F-1254-5938-B308-40C3894B65BF}" DTS:From="Package\22 Dim History" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 10" DTS:To="Package\30 Fact Transaction" />
     <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 11]" DTS:CreationName="" DTS:DTSID="{73A9E1F3-AFEE-56E7-BBA7-51A858AA4F6E}" DTS:From="Package\30 Fact Transaction" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 11" DTS:To="Package\31 Fact Accumulating" />
     <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 12]" DTS:CreationName="" DTS:DTSID="{CD5D6C3F-E257-5D14-8175-23D9257F3AA1}" DTS:From="Package\30 Fact Transaction" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 12" DTS:To="Package\32 Fact Snapshot" />
-    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 13]" DTS:CreationName="" DTS:DTSID="{BF810D88-9FEB-555A-BA2E-3A51B0136FFA}" DTS:From="Package\31 Fact Accumulating" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 13" DTS:To="Package\90 Validate" />
-    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 14]" DTS:CreationName="" DTS:DTSID="{AB126E8E-F696-537A-9477-D0F32B13CCEF}" DTS:From="Package\32 Fact Snapshot" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 14" DTS:To="Package\90 Validate" />
-    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 15]" DTS:CreationName="" DTS:DTSID="{6E6CF0E3-2D29-53A1-B172-6247A63B4A1A}" DTS:From="Package\90 Validate" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 15" DTS:To="Package\End batch" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 13]" DTS:CreationName="" DTS:DTSID="{BF810D88-9FEB-555A-BA2E-3A51B0136FFA}" DTS:From="Package\31 Fact Accumulating" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 13" DTS:To="Package\40 Semantic Prep" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 14]" DTS:CreationName="" DTS:DTSID="{AB126E8E-F696-537A-9477-D0F32B13CCEF}" DTS:From="Package\32 Fact Snapshot" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 14" DTS:To="Package\40 Semantic Prep" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 15]" DTS:CreationName="" DTS:DTSID="{6E6CF0E3-2D29-53A1-B172-6247A63B4A1A}" DTS:From="Package\40 Semantic Prep" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 15" DTS:To="Package\90 Validate" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 16]" DTS:CreationName="" DTS:DTSID="{EF4ED408-327C-56C4-8D62-86AEF1F11824}" DTS:From="Package\90 Validate" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 16" DTS:To="Package\End batch" />
   </DTS:PrecedenceConstraints>
   <DTS:EventHandlers>
     <DTS:EventHandler DTS:refId="Package.EventHandlers[OnError]" DTS:CreationName="OnError" DTS:DTSID="{EC515633-FBD0-53A3-AC6E-838B91C70072}" DTS:EventID="0" DTS:EventName="OnError" DTS:LocaleID="-1">
@@ -191,8 +201,9 @@
         <NodeLayout Size="230,42" Id="Package\30 Fact Transaction" TopLeft="400,460" />
         <NodeLayout Size="230,42" Id="Package\31 Fact Accumulating" TopLeft="270,560" />
         <NodeLayout Size="230,42" Id="Package\32 Fact Snapshot" TopLeft="530,560" />
-        <NodeLayout Size="230,42" Id="Package\90 Validate" TopLeft="400,660" />
-        <NodeLayout Size="230,42" Id="Package\End batch" TopLeft="400,760" />
+        <NodeLayout Size="230,42" Id="Package\40 Semantic Prep" TopLeft="400,660" />
+        <NodeLayout Size="230,42" Id="Package\90 Validate" TopLeft="400,760" />
+        <NodeLayout Size="230,42" Id="Package\End batch" TopLeft="400,860" />
         <EdgeLayout Id="Package.PrecedenceConstraints[Constraint]" TopLeft="515.0,62"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="-380.0,58" Start="0,0" End="-380.0,50.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="-380.0,50.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
         <EdgeLayout Id="Package.PrecedenceConstraints[Constraint 1]" TopLeft="515.0,62"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="-120.0,58" Start="0,0" End="-120.0,50.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="-120.0,50.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
         <EdgeLayout Id="Package.PrecedenceConstraints[Constraint 2]" TopLeft="515.0,62"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="140.0,58" Start="0,0" End="140.0,50.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="140.0,50.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
@@ -209,6 +220,7 @@
         <EdgeLayout Id="Package.PrecedenceConstraints[Constraint 13]" TopLeft="385.0,602"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="130.0,58" Start="0,0" End="130.0,50.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="130.0,50.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
         <EdgeLayout Id="Package.PrecedenceConstraints[Constraint 14]" TopLeft="645.0,602"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="-130.0,58" Start="0,0" End="-130.0,50.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="-130.0,50.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
         <EdgeLayout Id="Package.PrecedenceConstraints[Constraint 15]" TopLeft="515.0,702"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0.0,58" Start="0,0" End="0.0,50.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0.0,50.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package.PrecedenceConstraints[Constraint 16]" TopLeft="515.0,802"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0.0,58" Start="0,0" End="0.0,50.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0.0,50.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
       </GraphLayout>
     </LayoutInfo>
   </Package>

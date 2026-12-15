@@ -87,6 +87,21 @@ SELECT OrderID, COUNT(DISTINCT InvoiceID) AS Invoices
 FROM dw.FactSale
 WHERE IsCreditNote = 0 AND OrderID IS NOT NULL
 GROUP BY OrderID HAVING COUNT(DISTINCT InvoiceID) > 1;
+
+-- 90.8  Backorder flags agree with BackorderOrderID (FAIL).
+SELECT f.OrderLineID, f.OrderID, f.BackorderOrderID, f.IsBackorder, f.HasBackorder
+FROM dw.FactOrderLine AS f
+LEFT JOIN (SELECT DISTINCT BackorderOrderID FROM dw.FactOrderLine WHERE BackorderOrderID IS NOT NULL) AS b
+       ON b.BackorderOrderID = f.OrderID
+WHERE f.IsBackorder  <> IIF(b.BackorderOrderID IS NOT NULL, 1, 0)
+   OR f.HasBackorder <> IIF(f.BackorderOrderID IS NOT NULL, 1, 0);
+
+-- 90.9  Years after the first without their 6 KPI targets (WARN). Targets are loaded by
+--       etl.usp_LoadKpiTarget (package 40_Semantic_Prep, table from sql/10_semantic_layer.sql).
+SELECT y.Yr
+FROM (SELECT DISTINCT InvoiceDateKey / 10000 AS Yr FROM dw.FactSale) AS y
+WHERE y.Yr > (SELECT MIN(InvoiceDateKey) / 10000 FROM dw.FactSale)
+  AND (SELECT COUNT(t.TargetValue) FROM dw.KpiTarget AS t WHERE t.TargetYear = y.Yr) < 6;
 GO
 
 

@@ -83,6 +83,20 @@ BEGIN
     FROM (SELECT OrderID FROM dw.FactSale WHERE IsCreditNote = 0 AND OrderID IS NOT NULL
           GROUP BY OrderID HAVING COUNT(DISTINCT InvoiceID) > 1) x;
 
+    -- 90.8  Backorder flags agree with BackorderOrderID (FAIL)
+    INSERT @r SELECT N'90.8 Backorder flags', 'FAIL', COUNT(*)
+    FROM dw.FactOrderLine AS f
+    LEFT JOIN (SELECT DISTINCT BackorderOrderID FROM dw.FactOrderLine WHERE BackorderOrderID IS NOT NULL) AS b
+           ON b.BackorderOrderID = f.OrderID
+    WHERE f.IsBackorder  <> IIF(b.BackorderOrderID IS NOT NULL, 1, 0)
+       OR f.HasBackorder <> IIF(f.BackorderOrderID IS NOT NULL, 1, 0);
+
+    -- 90.9  Every year after the first has its 6 KPI targets, none of them empty (WARN)
+    INSERT @r SELECT N'90.9 Years with missing KPI targets', 'WARN', COUNT(*)
+    FROM (SELECT DISTINCT InvoiceDateKey / 10000 AS Yr FROM dw.FactSale) AS y
+    WHERE y.Yr > (SELECT MIN(InvoiceDateKey) / 10000 FROM dw.FactSale)
+      AND (SELECT COUNT(t.TargetValue) FROM dw.KpiTarget AS t WHERE t.TargetYear = y.Yr) < 6;
+
     INSERT etl.LoadLog (LoadBatchID, PackageName, TargetObject, RowsRead, Status, EndedAt)
     SELECT @LoadBatchID, N'90_Validate', CheckName, BadRows,
            CASE WHEN BadRows = 0 THEN 'Passed' WHEN Severity = 'FAIL' THEN 'Failed' ELSE 'Warning' END, SYSDATETIME()
