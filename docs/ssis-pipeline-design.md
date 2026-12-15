@@ -129,7 +129,7 @@ The batch date is the start time of the batch, and the snapshot start date is re
 | `etl.usp_BeginExtract @SourceTable` | stage packages, before each data flow | Empties the stage table (sensor tables: removes only readings of batches that did not succeed) and returns `LowerBound`, `UpperBound` and `LastID` as text |
 | `etl.usp_EndExtract @SourceTable, @PackageName` | stage packages, after each data flow | Tags new sensor readings with the batch and logs the stage row count |
 | `etl.usp_LoadDim*`, `etl.usp_LoadFact*` | packages 20 to 32 | The load sections 20 to 32 of the SQL walkthrough, unchanged |
-| `etl.usp_LoadKpiTarget` | `40_Semantic_Prep` | Rebuilds the calculated rows of `dw.KpiTarget` from the previous year's actuals; keeps rows with `IsManual = 1` |
+| `etl.usp_LoadKpiTarget` | `40_Semantic_Prep` | Rebuilds the rows of `dw.KpiTarget` (revenue from the previous year, the other KPIs from the fixed standards in `etl.Parameter`); keeps rows with `IsManual = 1` |
 | `etl.usp_Validate` | `90_Validate` | Section 90 as counts per check, logged per check; throws if a FAIL check finds rows |
 | `etl.usp_EndBatch` | `00_Master` | Moves every watermark and marks the batch `Succeeded`, in one transaction |
 | `etl.usp_FailBatch @ErrorMessage` | `OnError` handler of `00_Master` | Marks the running batch `Failed`; watermarks stay where they were |
@@ -239,16 +239,18 @@ Sources: [FSA, Storing chilled foods at incorrect temperatures](https://www.food
 
 One view per dimension, bridge and fact (25 views), for example `rpt.Sale` and `rpt.Customer`, plus `rpt.KpiTarget` and `rpt.DataStatus` (last load, last day with data).
 
-[`sql/10_semantic_layer.sql`](../sql/10_semantic_layer.sql) adjusts the views for Power BI: `rpt.Date` holds only the full years with data (no 1900 and 9999 rows), milestones that have not happened are NULL, `rpt.OrderLine` adds `FirstPickQuantity` and `rpt.OrderFulfilment` adds `IsDue` and `DeliveryStatus`. The views expose additive bases; ratios are calculated in DAX.
+[`sql/10_semantic_layer.sql`](../sql/10_semantic_layer.sql) adjusts the views for Power BI: `rpt.Date` holds only the full years with data (no 1900 and 9999 rows), milestones that have not happened are NULL, `rpt.OrderLine` adds `FirstPickQuantity` and `rpt.OrderFulfilment` adds `IsDue`, `DeliveryStatus` and `DelayBand`. `rpt.Date.IsCompleteMonth` lets monthly charts leave out a month with only some of its days, and `rpt.DataStatus` also returns the checks run and passed by the last load. The views expose additive bases; ratios are calculated in DAX.
 
 | KPI in `dw.KpiTarget` | Definition (by year) | Target |
 | --- | --- | --- |
 | `REVENUE` | sum of `TotalExcludingTax` | previous year × (1 + `KpiRevenueGrowthPct`), 5 % by default |
-| `MARGIN_PCT` | profit / revenue | previous year |
-| `FIRST_PICK_FILL` | units picked on the order date / units ordered | previous year |
-| `FINAL_FILL` | units picked / units ordered | previous year |
-| `BACKORDER_RATE` | customer orders that generated a backorder / customer orders | previous year (lower is better) |
-| `ON_TIME` | on-time orders / orders due by the last day with data | previous year |
+| `MARGIN_PCT` | profit / revenue | 50 % |
+| `FIRST_PICK_FILL` | units picked on the order date / units ordered | 95 % |
+| `FINAL_FILL` | units picked / units ordered | 98 % |
+| `BACKORDER_RATE` | customer orders that generated a backorder / customer orders | at most 5 % |
+| `ON_TIME` | on-time orders / orders due by the last day with data | 95 % |
+
+Revenue grows on the previous year, so the first year has no target. The other five are fixed standards, the same every year, kept in `etl.Parameter` as `KpiTarget_<KpiCode>` (in percent). A standard copied from the previous year would fall together with the result and hide a slow decline. They are assumptions of this project.
 
 - The views select only analytical columns, rename where it helps the report and hide `LoadBatchID`, `LoadedAt` and technical columns.
 - SCD2 dimensions expose the durable business key (`CustomerID`, `StockItemID`, `SupplierID`) for "as it is today" analysis.

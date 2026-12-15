@@ -1366,9 +1366,9 @@ GO
    ===================================================================================== */
 
 -- 40  dw.KpiTarget   GRAIN: one KPI x year.
---     Target = actual of the previous year x growth factor. Only revenue grows (parameter
---     KpiRevenueGrowthPct); the percentages keep the level of the previous year.
---     The first year with data has no target. Rows with IsManual = 1 are never changed.
+--     Revenue: actual of the previous year x growth (parameter KpiRevenueGrowthPct), so the
+--     first year has no target. The other KPIs: a fixed standard, the same every year, from the
+--     parameters KpiTarget_<KpiCode>. Rows with IsManual = 1 are never changed.
 --     These definitions must match the DAX measures of the report:
 --       REVENUE          sum of TotalExcludingTax, by invoice year
 --       MARGIN_PCT       Profit / Revenue, by invoice year
@@ -1411,7 +1411,8 @@ BEGIN
         WHERE f.ExpectedDeliveryDateKey <= @LastDateKey
         GROUP BY f.OrderDateKey / 10000
     )
-    SELECT s.Yr, k.KpiCode, k.KpiName, k.Unit, k.LowerIsBetter, k.GrowthFactor, k.ActualValue
+    SELECT s.Yr, k.KpiCode, k.KpiName, k.Unit, k.LowerIsBetter, k.GrowthFactor, k.ActualValue,
+           CAST(p.ParameterValue AS decimal(9,4)) / 100 AS FixedTarget      -- parameter in percent, target as a fraction
     INTO #Actual
     FROM sales AS s
     LEFT JOIN lines AS l      ON l.Yr = s.Yr
@@ -1423,17 +1424,22 @@ BEGIN
         ('FINAL_FILL',      N'Final fill rate %',      'Percent', 0, 1.0, CAST(1.0 * l.Picked / NULLIF(l.Ordered, 0) AS decimal(18,6))),
         ('BACKORDER_RATE',  N'Backorder rate %',       'Percent', 1, 1.0, CAST(1.0 * l.SplitOrders / NULLIF(l.CustomerOrders, 0) AS decimal(18,6))),
         ('ON_TIME',         N'On-time delivery %',     'Percent', 0, 1.0, CAST(1.0 * d.OnTimeOrders / NULLIF(d.DueOrders, 0) AS decimal(18,6)))
-    ) AS k (KpiCode, KpiName, Unit, LowerIsBetter, GrowthFactor, ActualValue);
+    ) AS k (KpiCode, KpiName, Unit, LowerIsBetter, GrowthFactor, ActualValue)
+    LEFT JOIN etl.Parameter AS p ON p.ParameterName = N'KpiTarget_' + k.KpiCode;
 
     BEGIN TRANSACTION;
         DELETE FROM dw.KpiTarget WHERE IsManual = 0;
 
-        INSERT dw.KpiTarget (TargetYear, KpiCode, KpiName, Unit, LowerIsBetter, BaseValue, GrowthFactor, TargetValue, IsManual, LoadBatchID)
-        SELECT a.Yr + 1, a.KpiCode, a.KpiName, a.Unit, a.LowerIsBetter, a.ActualValue, a.GrowthFactor,
-               CAST(a.ActualValue * a.GrowthFactor AS decimal(18,6)), 0, @LoadBatchID
+        -- Fixed: the same standard every year. Growth: previous year x factor, so the first year has no target.
+        INSERT dw.KpiTarget (TargetYear, KpiCode, KpiName, Unit, LowerIsBetter, BaseValue, TargetRule, GrowthFactor, TargetValue, IsManual, LoadBatchID)
+        SELECT a.Yr, a.KpiCode, a.KpiName, a.Unit, a.LowerIsBetter, py.ActualValue,
+               CASE WHEN a.FixedTarget IS NULL THEN 'Growth' ELSE 'Fixed' END,
+               CASE WHEN a.FixedTarget IS NULL THEN a.GrowthFactor END,
+               CAST(COALESCE(a.FixedTarget, py.ActualValue * a.GrowthFactor) AS decimal(18,6)), 0, @LoadBatchID
         FROM #Actual AS a
-        WHERE a.Yr + 1 <= @LastDateKey / 10000
-          AND NOT EXISTS (SELECT 1 FROM dw.KpiTarget AS t WHERE t.TargetYear = a.Yr + 1 AND t.KpiCode = a.KpiCode);
+        LEFT JOIN #Actual AS py ON py.Yr = a.Yr - 1 AND py.KpiCode = a.KpiCode
+        WHERE COALESCE(a.FixedTarget, py.ActualValue) IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM dw.KpiTarget AS t WHERE t.TargetYear = a.Yr AND t.KpiCode = a.KpiCode);
         SET @Rows = @@ROWCOUNT;
     COMMIT;
 

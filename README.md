@@ -192,8 +192,14 @@ Every check is written to `etl.LoadLog`, with its name, the offending row count 
 | Where | What | Why |
 | --- | --- | --- |
 | `dw` / `rpt` | Additive bases at the grain of the fact, such as `FirstPickQuantity`, `IsDue` and `DeliveryStatus` | They can be summed under any filter |
-| `dw.KpiTarget` | Yearly targets for 6 KPIs, calculated by package `40_Semantic_Prep` from the previous year (revenue +5 %, configurable; ratios keep their level). A target set by hand (`IsManual = 1`) is never overwritten | The source has no targets |
+| `dw.KpiTarget` | Yearly targets for 6 KPIs, loaded by package `40_Semantic_Prep`: revenue +5 % on the previous year, and five fixed standards from `etl.Parameter`. A target set by hand (`IsManual = 1`) is never overwritten | The source has no targets |
 | DAX | Ratios, year over year, actual against target | A stored percentage cannot be summed or averaged correctly |
+
+**Why fixed standards.** The first version copied each ratio from the previous year. The final fill rate fell every year (98.1 %, 96.6 %, 95.2 %, 94.8 %) and the target fell with it, so the decline looked almost on target. The standards are now the same for every year: margin 50 %, first-pick fill 95 %, final fill 98 % (the level of 2013), on-time delivery 95 % and at most 5 % of orders split by a backorder. They are assumptions of this project, not figures published by the sample.
+
+The report is in its own repository: [wwi-bi-powerbi](https://github.com/daniel-guarino/wwi-bi-powerbi).
+
+<p align="center"><a href="https://github.com/daniel-guarino/wwi-bi-powerbi"><img src="images/power_bi_executive.png" alt="Executive page of the Power BI report: revenue, margin and service KPIs against their targets" width="820"></a></p>
 
 ## What this data can and cannot answer
 
@@ -206,6 +212,7 @@ Before any dashboard, each KPI was tested against the loaded data and against th
 | Purchases are distorted | 9 items hold $1,199 M of purchases, against $194 M of total revenue | No supplier spend in the report |
 | Some questions have no signal | Every invoice is paid after 1 day; no late purchase line; no price or cost change | Documented here instead of shown as flat charts |
 | Fulfilment has a real story | Orders picked on the order date: 100 % on time, in 1 day. Picked later: 0 % on time, 75 days on average | First-pick fill rate, backorder rate and on-time delivery become the core service KPIs |
+| The service problem has one cause | In 2016, 1,949 of the 1,956 orders not on time were short of at least one of the same nine items at the first pick; the other 218 items are almost never short | The report leads with those nine items |
 
 ## Results
 
@@ -231,13 +238,14 @@ Rows after the first Full load, from 2013-01-01 to 2016-10-18 of simulated activ
 | Batch 4 | Incremental | SQL Server Agent job | 47 s | Succeeded |
 | Batch 5 | Incremental | Visual Studio | ≈ 3 min, about 100 s of it waiting for a memory grant (since fixed) | Succeeded, 10/10 checks passed |
 | Batch 6 | Incremental | SQL Server Agent job | 31 s | Succeeded, 10/10 checks passed |
+| Batch 7 | Incremental | SQL Server Agent job | under 1 min | Succeeded, 10/10 checks passed, fixed KPI standards loaded |
 
 ---
 
 ## Repository layout
 
 ```
-├── images/                       screenshots of the SSIS packages
+├── images/                       screenshots of the packages and the report
 ├── docs/
 │   ├── business-briefing.md          20 business questions, sources and grain
 │   ├── ssis-pipeline-design.md       architecture, layers, load patterns, validation, deployment
@@ -283,7 +291,6 @@ Prefer to understand before running? [`sql/walkthrough/`](sql/walkthrough) runs 
 
 ## Roadmap
 
-- Power BI semantic model and report on the `rpt` views, in a repository of its own
 - Fiscal calendar. WWI's financial year starts on 1 November; the current `DimDate` uses the calendar year.
 - Extend the source data with the WWI data-load simulator, to exercise the incremental path with real daily deltas
 - CI: build the `.ispac` and deploy it to SSISDB from a pipeline

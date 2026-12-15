@@ -17,6 +17,19 @@ GO
 IF NOT EXISTS (SELECT 1 FROM etl.Parameter WHERE ParameterName = N'KpiRevenueGrowthPct')
     INSERT etl.Parameter (ParameterName, ParameterValue, Description)
     VALUES (N'KpiRevenueGrowthPct', N'5', N'KPI targets: revenue growth over the previous year, in percent');
+-- Fixed standards, the same for every year, in percent. A target copied from the previous year
+-- falls together with the result and hides a slow decline (final fill rate: 98.1, 96.6, 95.2, 94.8).
+-- Delete a row to go back to "previous year x GrowthFactor" for that KPI.
+INSERT etl.Parameter (ParameterName, ParameterValue, Description)
+SELECT v.ParameterName, v.ParameterValue, v.Description
+FROM (VALUES
+    (N'KpiTarget_MARGIN_PCT',      N'50', N'KPI target, fixed: gross margin, in percent'),
+    (N'KpiTarget_FIRST_PICK_FILL', N'95', N'KPI target, fixed: units picked on the order date, in percent'),
+    (N'KpiTarget_FINAL_FILL',      N'98', N'KPI target, fixed: units picked in the end, in percent (level of 2013)'),
+    (N'KpiTarget_BACKORDER_RATE',  N'5',  N'KPI target, fixed: customer orders split by a backorder, in percent (maximum)'),
+    (N'KpiTarget_ON_TIME',         N'95', N'KPI target, fixed: due orders delivered on time, in percent')
+) AS v (ParameterName, ParameterValue, Description)
+WHERE NOT EXISTS (SELECT 1 FROM etl.Parameter AS p WHERE p.ParameterName = v.ParameterName);
 GO
 
 -- 10.2  GRAIN: one KPI x year. Filled by etl.usp_LoadKpiTarget (package 40_Semantic_Prep).
@@ -29,7 +42,8 @@ CREATE TABLE dw.KpiTarget (
     Unit          varchar(10)   NOT NULL,   -- USD / Percent (a percentage is stored as a fraction: 0.93)
     LowerIsBetter bit           NOT NULL,
     BaseValue     decimal(18,6) NULL,       -- actual of the previous year
-    GrowthFactor  decimal(9,4)  NOT NULL,   -- TargetValue = BaseValue x GrowthFactor
+    TargetRule    varchar(10)   NOT NULL CONSTRAINT DF_dw_KpiTarget_TargetRule DEFAULT 'Growth',   -- Growth / Fixed
+    GrowthFactor  decimal(9,4)  NULL,       -- rule Growth: TargetValue = BaseValue x GrowthFactor; rule Fixed: NULL
     TargetValue   decimal(18,6) NULL,       -- full-year target
     IsManual      bit           NOT NULL CONSTRAINT DF_dw_KpiTarget_IsManual DEFAULT 0,
     LoadBatchID   int           NOT NULL,
@@ -37,26 +51,42 @@ CREATE TABLE dw.KpiTarget (
     CONSTRAINT PK_dw_KpiTarget PRIMARY KEY (TargetYear, KpiCode)
 );
 GO
+-- Upgrade of a table created before the fixed standards existed
+IF COL_LENGTH(N'dw.KpiTarget', N'TargetRule') IS NULL
+BEGIN
+    ALTER TABLE dw.KpiTarget ADD TargetRule varchar(10) NOT NULL CONSTRAINT DF_dw_KpiTarget_TargetRule DEFAULT 'Growth';
+    ALTER TABLE dw.KpiTarget ALTER COLUMN GrowthFactor decimal(9,4) NULL;
+END;
+GO
 CREATE OR ALTER VIEW rpt.KpiTarget AS
-SELECT TargetYear, KpiCode, KpiName, Unit, LowerIsBetter, BaseValue, GrowthFactor, TargetValue, IsManual
+SELECT TargetYear, KpiCode, KpiName, Unit, LowerIsBetter, BaseValue, TargetRule, GrowthFactor, TargetValue, IsManual
 FROM dw.KpiTarget;
 GO
 
--- 10.3  One row: when the data was last loaded and the last day with sales.
+-- 10.3  One row: when the data was last loaded, how many checks of 90_Validate that batch passed,
+--       and the last day with sales.
 CREATE OR ALTER VIEW rpt.DataStatus AS
-SELECT (SELECT MAX(LoadBatchID) FROM etl.LoadBatch WHERE Status = 'Succeeded') AS LastLoadBatchID,
-       (SELECT MAX(EndedAt)     FROM etl.LoadBatch WHERE Status = 'Succeeded') AS LastLoadAt,
+SELECT b.LoadBatchID AS LastLoadBatchID, b.EndedAt AS LastLoadAt,
+       (SELECT COUNT(*) FROM etl.LoadLog AS l WHERE l.LoadBatchID = b.LoadBatchID AND l.PackageName = N'90_Validate'
+                                                AND l.TargetObject LIKE N'90.%') AS ChecksRun,
+       (SELECT COUNT(*) FROM etl.LoadLog AS l WHERE l.LoadBatchID = b.LoadBatchID AND l.PackageName = N'90_Validate'
+                                                AND l.TargetObject LIKE N'90.%' AND l.Status = 'Passed') AS ChecksPassed,
        (SELECT d.[Date] FROM dw.DimDate AS d WHERE d.DateKey = (SELECT MIN(InvoiceDateKey) FROM dw.FactSale)) AS FirstDataDate,
-       (SELECT d.[Date] FROM dw.DimDate AS d WHERE d.DateKey = (SELECT MAX(InvoiceDateKey) FROM dw.FactSale)) AS LastDataDate;
+       (SELECT d.[Date] FROM dw.DimDate AS d WHERE d.DateKey = (SELECT MAX(InvoiceDateKey) FROM dw.FactSale)) AS LastDataDate
+FROM etl.LoadBatch AS b
+WHERE b.LoadBatchID = (SELECT MAX(LoadBatchID) FROM etl.LoadBatch WHERE Status = 'Succeeded');
 GO
 
 -- 10.4  Calendar: full years that hold data, without the 1900 and 9999 rows, so Power BI can
---       mark it as a date table. HasData separates real days from the rest of the last year.
+--       mark it as a date table. HasData separates real days from the rest of the last year;
+--       IsCompleteMonth lets monthly charts leave out a month that has only some of its days.
 CREATE OR ALTER VIEW rpt.[Date] AS
 SELECT d.DateKey, d.[Date], d.DayOfMonth, d.DayName, d.DayOfWeekISO, d.IsWeekend, d.DayOfYear, d.ISOWeek,
        d.MonthNumber, d.MonthName, d.MonthShortName, d.[Quarter], d.QuarterLabel, d.[Year], d.YearMonth,
        d.YearQuarter, d.IsMonthEnd, d.IsQuarterEnd, d.IsYearEnd, d.FiscalYear,
-       CAST(CASE WHEN d.[Date] BETWEEN s.FirstDataDate AND s.LastDataDate THEN 1 ELSE 0 END AS bit) AS HasData
+       CAST(CASE WHEN d.[Date] BETWEEN s.FirstDataDate AND s.LastDataDate THEN 1 ELSE 0 END AS bit) AS HasData,
+       CAST(CASE WHEN DATEFROMPARTS(d.[Year], d.MonthNumber, 1) >= s.FirstDataDate AND EOMONTH(d.[Date]) <= s.LastDataDate
+                 THEN 1 ELSE 0 END AS bit) AS IsCompleteMonth
 FROM dw.DimDate AS d
 CROSS JOIN rpt.DataStatus AS s
 WHERE d.[Year] BETWEEN YEAR(s.FirstDataDate) AND YEAR(s.LastDataDate);
@@ -87,9 +117,19 @@ SELECT f.OrderDateKey,
        CASE WHEN f.IsOnTime = 1                           THEN 'On time'
             WHEN f.IsDelivered = 1                        THEN 'Late'
             WHEN f.ExpectedDeliveryDateKey <= h.LastDateKey THEN 'Overdue, not delivered'
-            ELSE 'Open' END AS DeliveryStatus
+            ELSE 'Open' END AS DeliveryStatus,
+       b.DelayBand, b.DelayBandSort
 FROM dw.FactOrderFulfilment AS f
-CROSS JOIN (SELECT MAX(InvoiceDateKey) AS LastDateKey FROM dw.FactSale) AS h;
+CROSS JOIN (SELECT MAX(InvoiceDateKey) AS LastDateKey FROM dw.FactSale) AS h
+CROSS APPLY (SELECT CASE WHEN f.IsOnTime = 1 THEN 0
+                         WHEN f.IsDelivered = 1 AND f.DaysOrderToDelivery <= 7  THEN 1
+                         WHEN f.IsDelivered = 1 AND f.DaysOrderToDelivery <= 30 THEN 2
+                         WHEN f.IsDelivered = 1 AND f.DaysOrderToDelivery <= 90 THEN 3
+                         WHEN f.IsDelivered = 1 THEN 4
+                         WHEN f.ExpectedDeliveryDateKey <= h.LastDateKey THEN 5
+                         ELSE 6 END AS DelayBandSort) AS s
+CROSS APPLY (SELECT CHOOSE(s.DelayBandSort + 1, 'On time', '2 to 7 days', '8 to 30 days', '31 to 90 days', 'Over 90 days',
+                           'Not delivered yet', 'Not due yet') AS DelayBand, s.DelayBandSort) AS b;
 GO
 CREATE OR ALTER VIEW rpt.CustomerTransaction AS
 SELECT TransactionDateKey, NULLIF(FinalizationDateKey, 99991231) AS FinalizationDateKey, CustomerKey, TransactionTypeKey,
@@ -118,6 +158,8 @@ SELECT MIN([Date]) AS FirstDay, MAX([Date]) AS LastDay, COUNT(*) AS Days,
 FROM rpt.[Date];
 -- CHECK 3: orders by delivery status
 SELECT DeliveryStatus, COUNT(*) AS Orders FROM rpt.OrderFulfilment GROUP BY DeliveryStatus ORDER BY Orders DESC;
+-- CHECK: targets per year (after the next load)
+SELECT * FROM rpt.KpiTarget ORDER BY TargetYear, KpiCode;
 -- CHECK 4: purchase value of the items whose receipts are far above what was issued.
 --          This decides whether spend per supplier can be shown in the report.
 SELECT CASE WHEN c.UnitsIn > 2 * c.UnitsOut THEN 'Received more than twice what was issued' ELSE 'Other items' END AS ItemGroup,
