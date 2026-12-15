@@ -1,0 +1,1082 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/15/2026 10:00:00 AM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="DGUARINO-PC"
+  DTS:CreatorName="DGUARINO-PC\daniel"
+  DTS:Description="Extract the Application tables of WideWorldImporters into stage (7 data flows, in parallel)."
+  DTS:DTSID="{B1482F8D-E8F8-5037-851C-A8E5A8A0F289}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="17.0.1016.0"
+  DTS:LocaleID="2070"
+  DTS:ObjectName="10_Stage_Application"
+  DTS:PackageType="5"
+  DTS:ProtectionLevel="0"
+  DTS:VersionGUID="{0D17F80E-3A40-572A-9DDA-27EF4DF69285}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:Variables />
+  <DTS:Executables>
+    <DTS:Executable DTS:refId="Package\Cities" DTS:CreationName="STOCK:SEQUENCE" DTS:Description="Application.Cities -&gt; stage.Application_Cities [Full]" DTS:DTSID="{7794DAA8-C5F4-556D-9F2D-7EBECA81E443}" DTS:ExecutableType="STOCK:SEQUENCE" DTS:LocaleID="-1" DTS:ObjectName="Cities">
+      <DTS:Variables>
+      </DTS:Variables>
+      <DTS:Executables>
+      <DTS:Executable DTS:refId="Package\Cities\Begin extract" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Empty the stage table and read the extraction window" DTS:DTSID="{AAA8EC4B-097E-5231-8D64-53EAB1F957DB}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Begin extract" DTS:ThreadHint="0">
+        <DTS:Variables />
+        <DTS:ObjectData>
+          <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_BeginExtract @SourceTable = N&#x27;Application.Cities&#x27;;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+          </SQLTask:SqlTaskData>
+        </DTS:ObjectData>
+      </DTS:Executable>
+      <DTS:Executable DTS:refId="Package\Cities\Load stage" DTS:CreationName="Microsoft.Pipeline" DTS:Description="Data Flow Task" DTS:DTSID="{ED014507-6A40-5B16-BC70-D4EB54A670A7}" DTS:ExecutableType="Microsoft.Pipeline" DTS:LocaleID="-1" DTS:ObjectName="Load stage" DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+        <DTS:Variables />
+        <DTS:ObjectData>
+          <pipeline version="1">
+            <components>
+              <component refId="Package\Cities\Load stage\Source" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;7" description="OLE DB Source" name="Source" usesDispositions="true" version="7">
+                <properties>
+                  <property dataType="System.Int32" description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out." name="CommandTimeout">0</property>
+                  <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
+                  <property dataType="System.String" description="Specifies the variable that contains the name of the database object used to open a rowset." name="OpenRowsetVariable"></property>
+                  <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT s.CityID, s.CityName, s.StateProvinceID, s.LatestRecordedPopulation, s.ValidFrom, s.ValidTo
+FROM Application.Cities AS s</property>
+                  <property dataType="System.String" description="The variable that contains the SQL command to be executed." name="SqlCommandVariable"></property>
+                  <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable from the data source." name="DefaultCodePage">1252</property>
+                  <property dataType="System.Boolean" description="Forces the use of the DefaultCodePage property value when describing character data." name="AlwaysUseDefaultCodePage">false</property>
+                  <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode" typeConverter="AccessMode">2</property>
+                  <property dataType="System.String" description="The mappings between the parameters in the SQL command and variables." name="ParameterMapping"></property>
+                </properties>
+                <connections>
+                  <connection refId="Package\Cities\Load stage\Source.Connections[OleDbConnection]" connectionManagerID="{0FAD64BD-167A-544F-B7A1-74A228D81D11}:external" connectionManagerRefId="Project.ConnectionManagers[cm_WWI_Source]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+                </connections>
+                <outputs>
+                  <output refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
+                    <outputColumns>
+                <outputColumn refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].Columns[CityID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[CityID]" lineageId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].Columns[CityID]" name="CityID" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].Columns[CityName]" dataType="wstr" length="50" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[CityName]" lineageId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].Columns[CityName]" name="CityName" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].Columns[StateProvinceID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[StateProvinceID]" lineageId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].Columns[StateProvinceID]" name="StateProvinceID" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].Columns[LatestRecordedPopulation]" dataType="i8" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[LatestRecordedPopulation]" lineageId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].Columns[LatestRecordedPopulation]" name="LatestRecordedPopulation" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidFrom]" dataType="dbTimeStamp2" scale="7" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidFrom]" lineageId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidFrom]" name="ValidFrom" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidTo]" dataType="dbTimeStamp2" scale="7" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidTo]" lineageId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidTo]" name="ValidTo" truncationRowDisposition="FailComponent" />
+                    </outputColumns>
+                    <externalMetadataColumns isUsed="True">
+                <externalMetadataColumn refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[CityID]" dataType="i4" name="CityID" />
+                <externalMetadataColumn refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[CityName]" dataType="wstr" length="50" name="CityName" />
+                <externalMetadataColumn refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[StateProvinceID]" dataType="i4" name="StateProvinceID" />
+                <externalMetadataColumn refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[LatestRecordedPopulation]" dataType="i8" name="LatestRecordedPopulation" />
+                <externalMetadataColumn refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidFrom]" dataType="dbTimeStamp2" scale="7" name="ValidFrom" />
+                <externalMetadataColumn refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidTo]" dataType="dbTimeStamp2" scale="7" name="ValidTo" />
+                    </externalMetadataColumns>
+                  </output>
+                  <output refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
+                    <outputColumns>
+                <outputColumn refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[CityID]" dataType="i4" lineageId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[CityID]" name="CityID" />
+                <outputColumn refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[CityName]" dataType="wstr" length="50" lineageId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[CityName]" name="CityName" />
+                <outputColumn refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[StateProvinceID]" dataType="i4" lineageId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[StateProvinceID]" name="StateProvinceID" />
+                <outputColumn refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[LatestRecordedPopulation]" dataType="i8" lineageId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[LatestRecordedPopulation]" name="LatestRecordedPopulation" />
+                <outputColumn refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidFrom]" dataType="dbTimeStamp2" scale="7" lineageId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidFrom]" name="ValidFrom" />
+                <outputColumn refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidTo]" dataType="dbTimeStamp2" scale="7" lineageId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidTo]" name="ValidTo" />
+                <outputColumn refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+                <outputColumn refId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+                    </outputColumns>
+                    <externalMetadataColumns />
+                  </output>
+                </outputs>
+              </component>
+              <component refId="Package\Cities\Load stage\Destination" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4" description="OLE DB Destination" name="Destination" usesDispositions="true" version="4">
+                <properties>
+                  <property dataType="System.Int32" description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out." name="CommandTimeout">0</property>
+                  <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[stage].[Application_Cities]</property>
+                  <property dataType="System.String" description="Specifies the variable that contains the name of the database object used to open a rowset." name="OpenRowsetVariable"></property>
+                  <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+                  <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable from the data source." name="DefaultCodePage">1252</property>
+                  <property dataType="System.Boolean" description="Forces the use of the DefaultCodePage property value when describing character data." name="AlwaysUseDefaultCodePage">false</property>
+                  <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode" typeConverter="AccessMode">3</property>
+                  <property dataType="System.Boolean" description="Indicates whether the values supplied for identity columns will be copied to the destination. If false, values for identity columns will be auto-generated at the destination. Applies only if fast load is turned on." name="FastLoadKeepIdentity">false</property>
+                  <property dataType="System.Boolean" description="Indicates whether the columns containing null will have null inserted in the destination. If false, columns containing null will have their default values inserted at the destination. Applies only if fast load is turned on." name="FastLoadKeepNulls">false</property>
+                  <property dataType="System.String" description="Specifies options to be used with fast load.  Applies only if fast load is turned on." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+                  <property dataType="System.Int32" description="Specifies when commits are issued during data insertion.  A value of 0 specifies that one commit will be issued at the end of data insertion.  Applies only if fast load is turned on." name="FastLoadMaxInsertCommitSize">2147483647</property>
+                </properties>
+                <connections>
+                  <connection refId="Package\Cities\Load stage\Destination.Connections[OleDbConnection]" connectionManagerID="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}:external" connectionManagerRefId="Project.ConnectionManagers[cm_WWI_BI]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+                </connections>
+                <inputs>
+                  <input refId="Package\Cities\Load stage\Destination.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
+                    <inputColumns>
+                <inputColumn refId="Package\Cities\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[CityID]" cachedDataType="i4" cachedName="CityID"  externalMetadataColumnId="Package\Cities\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[CityID]" lineageId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].Columns[CityID]" />
+                <inputColumn refId="Package\Cities\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[CityName]" cachedDataType="wstr" cachedName="CityName" cachedLength="50" externalMetadataColumnId="Package\Cities\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[CityName]" lineageId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].Columns[CityName]" />
+                <inputColumn refId="Package\Cities\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[StateProvinceID]" cachedDataType="i4" cachedName="StateProvinceID"  externalMetadataColumnId="Package\Cities\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[StateProvinceID]" lineageId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].Columns[StateProvinceID]" />
+                <inputColumn refId="Package\Cities\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[LatestRecordedPopulation]" cachedDataType="i8" cachedName="LatestRecordedPopulation"  externalMetadataColumnId="Package\Cities\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[LatestRecordedPopulation]" lineageId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].Columns[LatestRecordedPopulation]" />
+                <inputColumn refId="Package\Cities\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[ValidFrom]" cachedDataType="dbTimeStamp2" cachedName="ValidFrom" cachedScale="7" externalMetadataColumnId="Package\Cities\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidFrom]" lineageId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidFrom]" />
+                <inputColumn refId="Package\Cities\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[ValidTo]" cachedDataType="dbTimeStamp2" cachedName="ValidTo" cachedScale="7" externalMetadataColumnId="Package\Cities\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidTo]" lineageId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidTo]" />
+                    </inputColumns>
+                    <externalMetadataColumns isUsed="True">
+                <externalMetadataColumn refId="Package\Cities\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[CityID]" dataType="i4" name="CityID" />
+                <externalMetadataColumn refId="Package\Cities\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[CityName]" dataType="wstr" length="50" name="CityName" />
+                <externalMetadataColumn refId="Package\Cities\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[StateProvinceID]" dataType="i4" name="StateProvinceID" />
+                <externalMetadataColumn refId="Package\Cities\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[LatestRecordedPopulation]" dataType="i8" name="LatestRecordedPopulation" />
+                <externalMetadataColumn refId="Package\Cities\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidFrom]" dataType="dbTimeStamp2" scale="7" name="ValidFrom" />
+                <externalMetadataColumn refId="Package\Cities\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidTo]" dataType="dbTimeStamp2" scale="7" name="ValidTo" />
+                    </externalMetadataColumns>
+                  </input>
+                </inputs>
+                <outputs>
+                  <output refId="Package\Cities\Load stage\Destination.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\Cities\Load stage\Destination.Inputs[OLE DB Destination Input]">
+                    <outputColumns>
+                <outputColumn refId="Package\Cities\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Cities\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+                <outputColumn refId="Package\Cities\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Cities\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+                    </outputColumns>
+                    <externalMetadataColumns />
+                  </output>
+                </outputs>
+              </component>
+            </components>
+            <paths>
+              <path refId="Package\Cities\Load stage.Paths[OLE DB Source Output]" endId="Package\Cities\Load stage\Destination.Inputs[OLE DB Destination Input]" name="OLE DB Source Output" startId="Package\Cities\Load stage\Source.Outputs[OLE DB Source Output]" />
+            </paths>
+          </pipeline>
+        </DTS:ObjectData>
+      </DTS:Executable>
+      <DTS:Executable DTS:refId="Package\Cities\End extract" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Log the row count" DTS:DTSID="{08E555D7-7EED-56DF-BDE1-FB522CB69590}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="End extract" DTS:ThreadHint="0">
+        <DTS:Variables />
+        <DTS:ObjectData>
+          <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_EndExtract @SourceTable = N&#x27;Application.Cities&#x27;, @PackageName = N&#x27;10_Stage_Application&#x27;;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+          </SQLTask:SqlTaskData>
+        </DTS:ObjectData>
+      </DTS:Executable>
+      </DTS:Executables>
+      <DTS:PrecedenceConstraints>
+        <DTS:PrecedenceConstraint DTS:refId="Package\Cities.PrecedenceConstraints[Constraint]" DTS:CreationName="" DTS:DTSID="{329C401C-F1AF-5183-98E7-DFDA8BA4EBF7}" DTS:From="Package\Cities\Begin extract" DTS:LogicalAnd="True" DTS:ObjectName="Constraint" DTS:To="Package\Cities\Load stage" />
+        <DTS:PrecedenceConstraint DTS:refId="Package\Cities.PrecedenceConstraints[Constraint 1]" DTS:CreationName="" DTS:DTSID="{797C2A8B-AF00-50E8-B321-438EC5907E5F}" DTS:From="Package\Cities\Load stage" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 1" DTS:To="Package\Cities\End extract" />
+      </DTS:PrecedenceConstraints>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\StateProvinces" DTS:CreationName="STOCK:SEQUENCE" DTS:Description="Application.StateProvinces -&gt; stage.Application_StateProvinces [Full]" DTS:DTSID="{34299E94-B165-55E7-B456-E3126CC56D63}" DTS:ExecutableType="STOCK:SEQUENCE" DTS:LocaleID="-1" DTS:ObjectName="StateProvinces">
+      <DTS:Variables>
+      </DTS:Variables>
+      <DTS:Executables>
+      <DTS:Executable DTS:refId="Package\StateProvinces\Begin extract" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Empty the stage table and read the extraction window" DTS:DTSID="{E40EFE03-0C82-575D-864E-1B06C5E0DA67}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Begin extract" DTS:ThreadHint="0">
+        <DTS:Variables />
+        <DTS:ObjectData>
+          <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_BeginExtract @SourceTable = N&#x27;Application.StateProvinces&#x27;;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+          </SQLTask:SqlTaskData>
+        </DTS:ObjectData>
+      </DTS:Executable>
+      <DTS:Executable DTS:refId="Package\StateProvinces\Load stage" DTS:CreationName="Microsoft.Pipeline" DTS:Description="Data Flow Task" DTS:DTSID="{173DDC7F-AC13-5F14-8D5D-AA1AFCBB06CC}" DTS:ExecutableType="Microsoft.Pipeline" DTS:LocaleID="-1" DTS:ObjectName="Load stage" DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+        <DTS:Variables />
+        <DTS:ObjectData>
+          <pipeline version="1">
+            <components>
+              <component refId="Package\StateProvinces\Load stage\Source" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;7" description="OLE DB Source" name="Source" usesDispositions="true" version="7">
+                <properties>
+                  <property dataType="System.Int32" description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out." name="CommandTimeout">0</property>
+                  <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
+                  <property dataType="System.String" description="Specifies the variable that contains the name of the database object used to open a rowset." name="OpenRowsetVariable"></property>
+                  <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT s.StateProvinceID, s.StateProvinceCode, s.StateProvinceName, s.CountryID, s.SalesTerritory, s.LatestRecordedPopulation, s.ValidFrom, s.ValidTo
+FROM Application.StateProvinces AS s</property>
+                  <property dataType="System.String" description="The variable that contains the SQL command to be executed." name="SqlCommandVariable"></property>
+                  <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable from the data source." name="DefaultCodePage">1252</property>
+                  <property dataType="System.Boolean" description="Forces the use of the DefaultCodePage property value when describing character data." name="AlwaysUseDefaultCodePage">false</property>
+                  <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode" typeConverter="AccessMode">2</property>
+                  <property dataType="System.String" description="The mappings between the parameters in the SQL command and variables." name="ParameterMapping"></property>
+                </properties>
+                <connections>
+                  <connection refId="Package\StateProvinces\Load stage\Source.Connections[OleDbConnection]" connectionManagerID="{0FAD64BD-167A-544F-B7A1-74A228D81D11}:external" connectionManagerRefId="Project.ConnectionManagers[cm_WWI_Source]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+                </connections>
+                <outputs>
+                  <output refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
+                    <outputColumns>
+                <outputColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[StateProvinceID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[StateProvinceID]" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[StateProvinceID]" name="StateProvinceID" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[StateProvinceCode]" dataType="wstr" length="5" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[StateProvinceCode]" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[StateProvinceCode]" name="StateProvinceCode" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[StateProvinceName]" dataType="wstr" length="50" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[StateProvinceName]" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[StateProvinceName]" name="StateProvinceName" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[CountryID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[CountryID]" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[CountryID]" name="CountryID" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[SalesTerritory]" dataType="wstr" length="50" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[SalesTerritory]" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[SalesTerritory]" name="SalesTerritory" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[LatestRecordedPopulation]" dataType="i8" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[LatestRecordedPopulation]" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[LatestRecordedPopulation]" name="LatestRecordedPopulation" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidFrom]" dataType="dbTimeStamp2" scale="7" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidFrom]" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidFrom]" name="ValidFrom" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidTo]" dataType="dbTimeStamp2" scale="7" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidTo]" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidTo]" name="ValidTo" truncationRowDisposition="FailComponent" />
+                    </outputColumns>
+                    <externalMetadataColumns isUsed="True">
+                <externalMetadataColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[StateProvinceID]" dataType="i4" name="StateProvinceID" />
+                <externalMetadataColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[StateProvinceCode]" dataType="wstr" length="5" name="StateProvinceCode" />
+                <externalMetadataColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[StateProvinceName]" dataType="wstr" length="50" name="StateProvinceName" />
+                <externalMetadataColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[CountryID]" dataType="i4" name="CountryID" />
+                <externalMetadataColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[SalesTerritory]" dataType="wstr" length="50" name="SalesTerritory" />
+                <externalMetadataColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[LatestRecordedPopulation]" dataType="i8" name="LatestRecordedPopulation" />
+                <externalMetadataColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidFrom]" dataType="dbTimeStamp2" scale="7" name="ValidFrom" />
+                <externalMetadataColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidTo]" dataType="dbTimeStamp2" scale="7" name="ValidTo" />
+                    </externalMetadataColumns>
+                  </output>
+                  <output refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
+                    <outputColumns>
+                <outputColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[StateProvinceID]" dataType="i4" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[StateProvinceID]" name="StateProvinceID" />
+                <outputColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[StateProvinceCode]" dataType="wstr" length="5" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[StateProvinceCode]" name="StateProvinceCode" />
+                <outputColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[StateProvinceName]" dataType="wstr" length="50" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[StateProvinceName]" name="StateProvinceName" />
+                <outputColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[CountryID]" dataType="i4" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[CountryID]" name="CountryID" />
+                <outputColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[SalesTerritory]" dataType="wstr" length="50" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[SalesTerritory]" name="SalesTerritory" />
+                <outputColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[LatestRecordedPopulation]" dataType="i8" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[LatestRecordedPopulation]" name="LatestRecordedPopulation" />
+                <outputColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidFrom]" dataType="dbTimeStamp2" scale="7" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidFrom]" name="ValidFrom" />
+                <outputColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidTo]" dataType="dbTimeStamp2" scale="7" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidTo]" name="ValidTo" />
+                <outputColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+                <outputColumn refId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+                    </outputColumns>
+                    <externalMetadataColumns />
+                  </output>
+                </outputs>
+              </component>
+              <component refId="Package\StateProvinces\Load stage\Destination" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4" description="OLE DB Destination" name="Destination" usesDispositions="true" version="4">
+                <properties>
+                  <property dataType="System.Int32" description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out." name="CommandTimeout">0</property>
+                  <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[stage].[Application_StateProvinces]</property>
+                  <property dataType="System.String" description="Specifies the variable that contains the name of the database object used to open a rowset." name="OpenRowsetVariable"></property>
+                  <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+                  <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable from the data source." name="DefaultCodePage">1252</property>
+                  <property dataType="System.Boolean" description="Forces the use of the DefaultCodePage property value when describing character data." name="AlwaysUseDefaultCodePage">false</property>
+                  <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode" typeConverter="AccessMode">3</property>
+                  <property dataType="System.Boolean" description="Indicates whether the values supplied for identity columns will be copied to the destination. If false, values for identity columns will be auto-generated at the destination. Applies only if fast load is turned on." name="FastLoadKeepIdentity">false</property>
+                  <property dataType="System.Boolean" description="Indicates whether the columns containing null will have null inserted in the destination. If false, columns containing null will have their default values inserted at the destination. Applies only if fast load is turned on." name="FastLoadKeepNulls">false</property>
+                  <property dataType="System.String" description="Specifies options to be used with fast load.  Applies only if fast load is turned on." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+                  <property dataType="System.Int32" description="Specifies when commits are issued during data insertion.  A value of 0 specifies that one commit will be issued at the end of data insertion.  Applies only if fast load is turned on." name="FastLoadMaxInsertCommitSize">2147483647</property>
+                </properties>
+                <connections>
+                  <connection refId="Package\StateProvinces\Load stage\Destination.Connections[OleDbConnection]" connectionManagerID="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}:external" connectionManagerRefId="Project.ConnectionManagers[cm_WWI_BI]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+                </connections>
+                <inputs>
+                  <input refId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
+                    <inputColumns>
+                <inputColumn refId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[StateProvinceID]" cachedDataType="i4" cachedName="StateProvinceID"  externalMetadataColumnId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[StateProvinceID]" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[StateProvinceID]" />
+                <inputColumn refId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[StateProvinceCode]" cachedDataType="wstr" cachedName="StateProvinceCode" cachedLength="5" externalMetadataColumnId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[StateProvinceCode]" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[StateProvinceCode]" />
+                <inputColumn refId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[StateProvinceName]" cachedDataType="wstr" cachedName="StateProvinceName" cachedLength="50" externalMetadataColumnId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[StateProvinceName]" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[StateProvinceName]" />
+                <inputColumn refId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[CountryID]" cachedDataType="i4" cachedName="CountryID"  externalMetadataColumnId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[CountryID]" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[CountryID]" />
+                <inputColumn refId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[SalesTerritory]" cachedDataType="wstr" cachedName="SalesTerritory" cachedLength="50" externalMetadataColumnId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[SalesTerritory]" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[SalesTerritory]" />
+                <inputColumn refId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[LatestRecordedPopulation]" cachedDataType="i8" cachedName="LatestRecordedPopulation"  externalMetadataColumnId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[LatestRecordedPopulation]" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[LatestRecordedPopulation]" />
+                <inputColumn refId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[ValidFrom]" cachedDataType="dbTimeStamp2" cachedName="ValidFrom" cachedScale="7" externalMetadataColumnId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidFrom]" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidFrom]" />
+                <inputColumn refId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[ValidTo]" cachedDataType="dbTimeStamp2" cachedName="ValidTo" cachedScale="7" externalMetadataColumnId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidTo]" lineageId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidTo]" />
+                    </inputColumns>
+                    <externalMetadataColumns isUsed="True">
+                <externalMetadataColumn refId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[StateProvinceID]" dataType="i4" name="StateProvinceID" />
+                <externalMetadataColumn refId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[StateProvinceCode]" dataType="wstr" length="5" name="StateProvinceCode" />
+                <externalMetadataColumn refId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[StateProvinceName]" dataType="wstr" length="50" name="StateProvinceName" />
+                <externalMetadataColumn refId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[CountryID]" dataType="i4" name="CountryID" />
+                <externalMetadataColumn refId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[SalesTerritory]" dataType="wstr" length="50" name="SalesTerritory" />
+                <externalMetadataColumn refId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[LatestRecordedPopulation]" dataType="i8" name="LatestRecordedPopulation" />
+                <externalMetadataColumn refId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidFrom]" dataType="dbTimeStamp2" scale="7" name="ValidFrom" />
+                <externalMetadataColumn refId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidTo]" dataType="dbTimeStamp2" scale="7" name="ValidTo" />
+                    </externalMetadataColumns>
+                  </input>
+                </inputs>
+                <outputs>
+                  <output refId="Package\StateProvinces\Load stage\Destination.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input]">
+                    <outputColumns>
+                <outputColumn refId="Package\StateProvinces\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\StateProvinces\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+                <outputColumn refId="Package\StateProvinces\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\StateProvinces\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+                    </outputColumns>
+                    <externalMetadataColumns />
+                  </output>
+                </outputs>
+              </component>
+            </components>
+            <paths>
+              <path refId="Package\StateProvinces\Load stage.Paths[OLE DB Source Output]" endId="Package\StateProvinces\Load stage\Destination.Inputs[OLE DB Destination Input]" name="OLE DB Source Output" startId="Package\StateProvinces\Load stage\Source.Outputs[OLE DB Source Output]" />
+            </paths>
+          </pipeline>
+        </DTS:ObjectData>
+      </DTS:Executable>
+      <DTS:Executable DTS:refId="Package\StateProvinces\End extract" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Log the row count" DTS:DTSID="{7EABDE94-6C5C-5561-8774-8FE433231FAA}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="End extract" DTS:ThreadHint="0">
+        <DTS:Variables />
+        <DTS:ObjectData>
+          <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_EndExtract @SourceTable = N&#x27;Application.StateProvinces&#x27;, @PackageName = N&#x27;10_Stage_Application&#x27;;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+          </SQLTask:SqlTaskData>
+        </DTS:ObjectData>
+      </DTS:Executable>
+      </DTS:Executables>
+      <DTS:PrecedenceConstraints>
+        <DTS:PrecedenceConstraint DTS:refId="Package\StateProvinces.PrecedenceConstraints[Constraint]" DTS:CreationName="" DTS:DTSID="{2696ED62-2A64-5F1F-8798-217D2B856F59}" DTS:From="Package\StateProvinces\Begin extract" DTS:LogicalAnd="True" DTS:ObjectName="Constraint" DTS:To="Package\StateProvinces\Load stage" />
+        <DTS:PrecedenceConstraint DTS:refId="Package\StateProvinces.PrecedenceConstraints[Constraint 1]" DTS:CreationName="" DTS:DTSID="{648C3B24-7ACD-574E-9CE5-B9519E51129C}" DTS:From="Package\StateProvinces\Load stage" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 1" DTS:To="Package\StateProvinces\End extract" />
+      </DTS:PrecedenceConstraints>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Countries" DTS:CreationName="STOCK:SEQUENCE" DTS:Description="Application.Countries -&gt; stage.Application_Countries [Full]" DTS:DTSID="{B836F469-66C4-5026-A76E-529ACC7C0337}" DTS:ExecutableType="STOCK:SEQUENCE" DTS:LocaleID="-1" DTS:ObjectName="Countries">
+      <DTS:Variables>
+      </DTS:Variables>
+      <DTS:Executables>
+      <DTS:Executable DTS:refId="Package\Countries\Begin extract" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Empty the stage table and read the extraction window" DTS:DTSID="{97BA8AA2-10BE-5E48-94F6-0AEBEE3DB520}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Begin extract" DTS:ThreadHint="0">
+        <DTS:Variables />
+        <DTS:ObjectData>
+          <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_BeginExtract @SourceTable = N&#x27;Application.Countries&#x27;;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+          </SQLTask:SqlTaskData>
+        </DTS:ObjectData>
+      </DTS:Executable>
+      <DTS:Executable DTS:refId="Package\Countries\Load stage" DTS:CreationName="Microsoft.Pipeline" DTS:Description="Data Flow Task" DTS:DTSID="{094D501A-1948-51CC-A4D4-67605C01D17A}" DTS:ExecutableType="Microsoft.Pipeline" DTS:LocaleID="-1" DTS:ObjectName="Load stage" DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+        <DTS:Variables />
+        <DTS:ObjectData>
+          <pipeline version="1">
+            <components>
+              <component refId="Package\Countries\Load stage\Source" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;7" description="OLE DB Source" name="Source" usesDispositions="true" version="7">
+                <properties>
+                  <property dataType="System.Int32" description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out." name="CommandTimeout">0</property>
+                  <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
+                  <property dataType="System.String" description="Specifies the variable that contains the name of the database object used to open a rowset." name="OpenRowsetVariable"></property>
+                  <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT s.CountryID, s.CountryName, s.FormalName, s.IsoAlpha3Code, s.IsoNumericCode, s.CountryType, s.LatestRecordedPopulation, s.Continent, s.Region, s.Subregion, s.ValidFrom, s.ValidTo
+FROM Application.Countries AS s</property>
+                  <property dataType="System.String" description="The variable that contains the SQL command to be executed." name="SqlCommandVariable"></property>
+                  <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable from the data source." name="DefaultCodePage">1252</property>
+                  <property dataType="System.Boolean" description="Forces the use of the DefaultCodePage property value when describing character data." name="AlwaysUseDefaultCodePage">false</property>
+                  <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode" typeConverter="AccessMode">2</property>
+                  <property dataType="System.String" description="The mappings between the parameters in the SQL command and variables." name="ParameterMapping"></property>
+                </properties>
+                <connections>
+                  <connection refId="Package\Countries\Load stage\Source.Connections[OleDbConnection]" connectionManagerID="{0FAD64BD-167A-544F-B7A1-74A228D81D11}:external" connectionManagerRefId="Project.ConnectionManagers[cm_WWI_Source]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+                </connections>
+                <outputs>
+                  <output refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
+                    <outputColumns>
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[CountryID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[CountryID]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[CountryID]" name="CountryID" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[CountryName]" dataType="wstr" length="60" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[CountryName]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[CountryName]" name="CountryName" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[FormalName]" dataType="wstr" length="60" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[FormalName]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[FormalName]" name="FormalName" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[IsoAlpha3Code]" dataType="wstr" length="3" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[IsoAlpha3Code]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[IsoAlpha3Code]" name="IsoAlpha3Code" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[IsoNumericCode]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[IsoNumericCode]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[IsoNumericCode]" name="IsoNumericCode" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[CountryType]" dataType="wstr" length="20" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[CountryType]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[CountryType]" name="CountryType" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[LatestRecordedPopulation]" dataType="i8" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[LatestRecordedPopulation]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[LatestRecordedPopulation]" name="LatestRecordedPopulation" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[Continent]" dataType="wstr" length="30" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[Continent]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[Continent]" name="Continent" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[Region]" dataType="wstr" length="30" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[Region]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[Region]" name="Region" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[Subregion]" dataType="wstr" length="30" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[Subregion]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[Subregion]" name="Subregion" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidFrom]" dataType="dbTimeStamp2" scale="7" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidFrom]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidFrom]" name="ValidFrom" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidTo]" dataType="dbTimeStamp2" scale="7" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidTo]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidTo]" name="ValidTo" truncationRowDisposition="FailComponent" />
+                    </outputColumns>
+                    <externalMetadataColumns isUsed="True">
+                <externalMetadataColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[CountryID]" dataType="i4" name="CountryID" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[CountryName]" dataType="wstr" length="60" name="CountryName" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[FormalName]" dataType="wstr" length="60" name="FormalName" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[IsoAlpha3Code]" dataType="wstr" length="3" name="IsoAlpha3Code" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[IsoNumericCode]" dataType="i4" name="IsoNumericCode" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[CountryType]" dataType="wstr" length="20" name="CountryType" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[LatestRecordedPopulation]" dataType="i8" name="LatestRecordedPopulation" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[Continent]" dataType="wstr" length="30" name="Continent" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[Region]" dataType="wstr" length="30" name="Region" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[Subregion]" dataType="wstr" length="30" name="Subregion" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidFrom]" dataType="dbTimeStamp2" scale="7" name="ValidFrom" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidTo]" dataType="dbTimeStamp2" scale="7" name="ValidTo" />
+                    </externalMetadataColumns>
+                  </output>
+                  <output refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
+                    <outputColumns>
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[CountryID]" dataType="i4" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[CountryID]" name="CountryID" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[CountryName]" dataType="wstr" length="60" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[CountryName]" name="CountryName" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[FormalName]" dataType="wstr" length="60" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[FormalName]" name="FormalName" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[IsoAlpha3Code]" dataType="wstr" length="3" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[IsoAlpha3Code]" name="IsoAlpha3Code" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[IsoNumericCode]" dataType="i4" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[IsoNumericCode]" name="IsoNumericCode" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[CountryType]" dataType="wstr" length="20" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[CountryType]" name="CountryType" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[LatestRecordedPopulation]" dataType="i8" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[LatestRecordedPopulation]" name="LatestRecordedPopulation" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[Continent]" dataType="wstr" length="30" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[Continent]" name="Continent" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[Region]" dataType="wstr" length="30" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[Region]" name="Region" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[Subregion]" dataType="wstr" length="30" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[Subregion]" name="Subregion" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidFrom]" dataType="dbTimeStamp2" scale="7" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidFrom]" name="ValidFrom" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidTo]" dataType="dbTimeStamp2" scale="7" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidTo]" name="ValidTo" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+                <outputColumn refId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+                    </outputColumns>
+                    <externalMetadataColumns />
+                  </output>
+                </outputs>
+              </component>
+              <component refId="Package\Countries\Load stage\Destination" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4" description="OLE DB Destination" name="Destination" usesDispositions="true" version="4">
+                <properties>
+                  <property dataType="System.Int32" description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out." name="CommandTimeout">0</property>
+                  <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[stage].[Application_Countries]</property>
+                  <property dataType="System.String" description="Specifies the variable that contains the name of the database object used to open a rowset." name="OpenRowsetVariable"></property>
+                  <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+                  <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable from the data source." name="DefaultCodePage">1252</property>
+                  <property dataType="System.Boolean" description="Forces the use of the DefaultCodePage property value when describing character data." name="AlwaysUseDefaultCodePage">false</property>
+                  <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode" typeConverter="AccessMode">3</property>
+                  <property dataType="System.Boolean" description="Indicates whether the values supplied for identity columns will be copied to the destination. If false, values for identity columns will be auto-generated at the destination. Applies only if fast load is turned on." name="FastLoadKeepIdentity">false</property>
+                  <property dataType="System.Boolean" description="Indicates whether the columns containing null will have null inserted in the destination. If false, columns containing null will have their default values inserted at the destination. Applies only if fast load is turned on." name="FastLoadKeepNulls">false</property>
+                  <property dataType="System.String" description="Specifies options to be used with fast load.  Applies only if fast load is turned on." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+                  <property dataType="System.Int32" description="Specifies when commits are issued during data insertion.  A value of 0 specifies that one commit will be issued at the end of data insertion.  Applies only if fast load is turned on." name="FastLoadMaxInsertCommitSize">2147483647</property>
+                </properties>
+                <connections>
+                  <connection refId="Package\Countries\Load stage\Destination.Connections[OleDbConnection]" connectionManagerID="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}:external" connectionManagerRefId="Project.ConnectionManagers[cm_WWI_BI]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+                </connections>
+                <inputs>
+                  <input refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
+                    <inputColumns>
+                <inputColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[CountryID]" cachedDataType="i4" cachedName="CountryID"  externalMetadataColumnId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[CountryID]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[CountryID]" />
+                <inputColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[CountryName]" cachedDataType="wstr" cachedName="CountryName" cachedLength="60" externalMetadataColumnId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[CountryName]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[CountryName]" />
+                <inputColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[FormalName]" cachedDataType="wstr" cachedName="FormalName" cachedLength="60" externalMetadataColumnId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[FormalName]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[FormalName]" />
+                <inputColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[IsoAlpha3Code]" cachedDataType="wstr" cachedName="IsoAlpha3Code" cachedLength="3" externalMetadataColumnId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[IsoAlpha3Code]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[IsoAlpha3Code]" />
+                <inputColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[IsoNumericCode]" cachedDataType="i4" cachedName="IsoNumericCode"  externalMetadataColumnId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[IsoNumericCode]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[IsoNumericCode]" />
+                <inputColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[CountryType]" cachedDataType="wstr" cachedName="CountryType" cachedLength="20" externalMetadataColumnId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[CountryType]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[CountryType]" />
+                <inputColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[LatestRecordedPopulation]" cachedDataType="i8" cachedName="LatestRecordedPopulation"  externalMetadataColumnId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[LatestRecordedPopulation]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[LatestRecordedPopulation]" />
+                <inputColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[Continent]" cachedDataType="wstr" cachedName="Continent" cachedLength="30" externalMetadataColumnId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[Continent]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[Continent]" />
+                <inputColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[Region]" cachedDataType="wstr" cachedName="Region" cachedLength="30" externalMetadataColumnId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[Region]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[Region]" />
+                <inputColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[Subregion]" cachedDataType="wstr" cachedName="Subregion" cachedLength="30" externalMetadataColumnId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[Subregion]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[Subregion]" />
+                <inputColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[ValidFrom]" cachedDataType="dbTimeStamp2" cachedName="ValidFrom" cachedScale="7" externalMetadataColumnId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidFrom]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidFrom]" />
+                <inputColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[ValidTo]" cachedDataType="dbTimeStamp2" cachedName="ValidTo" cachedScale="7" externalMetadataColumnId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidTo]" lineageId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidTo]" />
+                    </inputColumns>
+                    <externalMetadataColumns isUsed="True">
+                <externalMetadataColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[CountryID]" dataType="i4" name="CountryID" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[CountryName]" dataType="wstr" length="60" name="CountryName" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[FormalName]" dataType="wstr" length="60" name="FormalName" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[IsoAlpha3Code]" dataType="wstr" length="3" name="IsoAlpha3Code" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[IsoNumericCode]" dataType="i4" name="IsoNumericCode" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[CountryType]" dataType="wstr" length="20" name="CountryType" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[LatestRecordedPopulation]" dataType="i8" name="LatestRecordedPopulation" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[Continent]" dataType="wstr" length="30" name="Continent" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[Region]" dataType="wstr" length="30" name="Region" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[Subregion]" dataType="wstr" length="30" name="Subregion" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidFrom]" dataType="dbTimeStamp2" scale="7" name="ValidFrom" />
+                <externalMetadataColumn refId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidTo]" dataType="dbTimeStamp2" scale="7" name="ValidTo" />
+                    </externalMetadataColumns>
+                  </input>
+                </inputs>
+                <outputs>
+                  <output refId="Package\Countries\Load stage\Destination.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input]">
+                    <outputColumns>
+                <outputColumn refId="Package\Countries\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Countries\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+                <outputColumn refId="Package\Countries\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Countries\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+                    </outputColumns>
+                    <externalMetadataColumns />
+                  </output>
+                </outputs>
+              </component>
+            </components>
+            <paths>
+              <path refId="Package\Countries\Load stage.Paths[OLE DB Source Output]" endId="Package\Countries\Load stage\Destination.Inputs[OLE DB Destination Input]" name="OLE DB Source Output" startId="Package\Countries\Load stage\Source.Outputs[OLE DB Source Output]" />
+            </paths>
+          </pipeline>
+        </DTS:ObjectData>
+      </DTS:Executable>
+      <DTS:Executable DTS:refId="Package\Countries\End extract" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Log the row count" DTS:DTSID="{D240139E-4881-52CE-931B-AF2982F015FE}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="End extract" DTS:ThreadHint="0">
+        <DTS:Variables />
+        <DTS:ObjectData>
+          <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_EndExtract @SourceTable = N&#x27;Application.Countries&#x27;, @PackageName = N&#x27;10_Stage_Application&#x27;;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+          </SQLTask:SqlTaskData>
+        </DTS:ObjectData>
+      </DTS:Executable>
+      </DTS:Executables>
+      <DTS:PrecedenceConstraints>
+        <DTS:PrecedenceConstraint DTS:refId="Package\Countries.PrecedenceConstraints[Constraint]" DTS:CreationName="" DTS:DTSID="{A54A9F3C-2A53-5CCF-BFF6-5265A21EADB7}" DTS:From="Package\Countries\Begin extract" DTS:LogicalAnd="True" DTS:ObjectName="Constraint" DTS:To="Package\Countries\Load stage" />
+        <DTS:PrecedenceConstraint DTS:refId="Package\Countries.PrecedenceConstraints[Constraint 1]" DTS:CreationName="" DTS:DTSID="{FC20BD3E-0F8B-5E81-9CD5-6436B85D8B14}" DTS:From="Package\Countries\Load stage" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 1" DTS:To="Package\Countries\End extract" />
+      </DTS:PrecedenceConstraints>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\People" DTS:CreationName="STOCK:SEQUENCE" DTS:Description="Application.People -&gt; stage.Application_People [Full]" DTS:DTSID="{07CCACE3-E41E-562D-B993-EAFA1E3763D7}" DTS:ExecutableType="STOCK:SEQUENCE" DTS:LocaleID="-1" DTS:ObjectName="People">
+      <DTS:Variables>
+      </DTS:Variables>
+      <DTS:Executables>
+      <DTS:Executable DTS:refId="Package\People\Begin extract" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Empty the stage table and read the extraction window" DTS:DTSID="{0B5BB3FD-E8D3-5E5A-A963-7F9A14EC7E9A}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Begin extract" DTS:ThreadHint="0">
+        <DTS:Variables />
+        <DTS:ObjectData>
+          <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_BeginExtract @SourceTable = N&#x27;Application.People&#x27;;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+          </SQLTask:SqlTaskData>
+        </DTS:ObjectData>
+      </DTS:Executable>
+      <DTS:Executable DTS:refId="Package\People\Load stage" DTS:CreationName="Microsoft.Pipeline" DTS:Description="Data Flow Task" DTS:DTSID="{33F28E5F-D2DB-5690-B238-E013CB8570D3}" DTS:ExecutableType="Microsoft.Pipeline" DTS:LocaleID="-1" DTS:ObjectName="Load stage" DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+        <DTS:Variables />
+        <DTS:ObjectData>
+          <pipeline version="1">
+            <components>
+              <component refId="Package\People\Load stage\Source" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;7" description="OLE DB Source" name="Source" usesDispositions="true" version="7">
+                <properties>
+                  <property dataType="System.Int32" description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out." name="CommandTimeout">0</property>
+                  <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
+                  <property dataType="System.String" description="Specifies the variable that contains the name of the database object used to open a rowset." name="OpenRowsetVariable"></property>
+                  <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT s.PersonID, s.FullName, s.PreferredName, s.IsEmployee, s.IsSalesperson, s.ValidFrom, s.ValidTo
+FROM Application.People AS s</property>
+                  <property dataType="System.String" description="The variable that contains the SQL command to be executed." name="SqlCommandVariable"></property>
+                  <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable from the data source." name="DefaultCodePage">1252</property>
+                  <property dataType="System.Boolean" description="Forces the use of the DefaultCodePage property value when describing character data." name="AlwaysUseDefaultCodePage">false</property>
+                  <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode" typeConverter="AccessMode">2</property>
+                  <property dataType="System.String" description="The mappings between the parameters in the SQL command and variables." name="ParameterMapping"></property>
+                </properties>
+                <connections>
+                  <connection refId="Package\People\Load stage\Source.Connections[OleDbConnection]" connectionManagerID="{0FAD64BD-167A-544F-B7A1-74A228D81D11}:external" connectionManagerRefId="Project.ConnectionManagers[cm_WWI_Source]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+                </connections>
+                <outputs>
+                  <output refId="Package\People\Load stage\Source.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
+                    <outputColumns>
+                <outputColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].Columns[PersonID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[PersonID]" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].Columns[PersonID]" name="PersonID" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].Columns[FullName]" dataType="wstr" length="50" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[FullName]" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].Columns[FullName]" name="FullName" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].Columns[PreferredName]" dataType="wstr" length="50" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[PreferredName]" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].Columns[PreferredName]" name="PreferredName" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].Columns[IsEmployee]" dataType="bool" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[IsEmployee]" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].Columns[IsEmployee]" name="IsEmployee" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].Columns[IsSalesperson]" dataType="bool" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[IsSalesperson]" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].Columns[IsSalesperson]" name="IsSalesperson" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidFrom]" dataType="dbTimeStamp2" scale="7" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidFrom]" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidFrom]" name="ValidFrom" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidTo]" dataType="dbTimeStamp2" scale="7" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidTo]" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidTo]" name="ValidTo" truncationRowDisposition="FailComponent" />
+                    </outputColumns>
+                    <externalMetadataColumns isUsed="True">
+                <externalMetadataColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[PersonID]" dataType="i4" name="PersonID" />
+                <externalMetadataColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[FullName]" dataType="wstr" length="50" name="FullName" />
+                <externalMetadataColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[PreferredName]" dataType="wstr" length="50" name="PreferredName" />
+                <externalMetadataColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[IsEmployee]" dataType="bool" name="IsEmployee" />
+                <externalMetadataColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[IsSalesperson]" dataType="bool" name="IsSalesperson" />
+                <externalMetadataColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidFrom]" dataType="dbTimeStamp2" scale="7" name="ValidFrom" />
+                <externalMetadataColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidTo]" dataType="dbTimeStamp2" scale="7" name="ValidTo" />
+                    </externalMetadataColumns>
+                  </output>
+                  <output refId="Package\People\Load stage\Source.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
+                    <outputColumns>
+                <outputColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[PersonID]" dataType="i4" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[PersonID]" name="PersonID" />
+                <outputColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[FullName]" dataType="wstr" length="50" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[FullName]" name="FullName" />
+                <outputColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[PreferredName]" dataType="wstr" length="50" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[PreferredName]" name="PreferredName" />
+                <outputColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[IsEmployee]" dataType="bool" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[IsEmployee]" name="IsEmployee" />
+                <outputColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[IsSalesperson]" dataType="bool" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[IsSalesperson]" name="IsSalesperson" />
+                <outputColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidFrom]" dataType="dbTimeStamp2" scale="7" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidFrom]" name="ValidFrom" />
+                <outputColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidTo]" dataType="dbTimeStamp2" scale="7" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidTo]" name="ValidTo" />
+                <outputColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+                <outputColumn refId="Package\People\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+                    </outputColumns>
+                    <externalMetadataColumns />
+                  </output>
+                </outputs>
+              </component>
+              <component refId="Package\People\Load stage\Destination" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4" description="OLE DB Destination" name="Destination" usesDispositions="true" version="4">
+                <properties>
+                  <property dataType="System.Int32" description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out." name="CommandTimeout">0</property>
+                  <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[stage].[Application_People]</property>
+                  <property dataType="System.String" description="Specifies the variable that contains the name of the database object used to open a rowset." name="OpenRowsetVariable"></property>
+                  <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+                  <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable from the data source." name="DefaultCodePage">1252</property>
+                  <property dataType="System.Boolean" description="Forces the use of the DefaultCodePage property value when describing character data." name="AlwaysUseDefaultCodePage">false</property>
+                  <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode" typeConverter="AccessMode">3</property>
+                  <property dataType="System.Boolean" description="Indicates whether the values supplied for identity columns will be copied to the destination. If false, values for identity columns will be auto-generated at the destination. Applies only if fast load is turned on." name="FastLoadKeepIdentity">false</property>
+                  <property dataType="System.Boolean" description="Indicates whether the columns containing null will have null inserted in the destination. If false, columns containing null will have their default values inserted at the destination. Applies only if fast load is turned on." name="FastLoadKeepNulls">false</property>
+                  <property dataType="System.String" description="Specifies options to be used with fast load.  Applies only if fast load is turned on." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+                  <property dataType="System.Int32" description="Specifies when commits are issued during data insertion.  A value of 0 specifies that one commit will be issued at the end of data insertion.  Applies only if fast load is turned on." name="FastLoadMaxInsertCommitSize">2147483647</property>
+                </properties>
+                <connections>
+                  <connection refId="Package\People\Load stage\Destination.Connections[OleDbConnection]" connectionManagerID="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}:external" connectionManagerRefId="Project.ConnectionManagers[cm_WWI_BI]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+                </connections>
+                <inputs>
+                  <input refId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
+                    <inputColumns>
+                <inputColumn refId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[PersonID]" cachedDataType="i4" cachedName="PersonID"  externalMetadataColumnId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[PersonID]" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].Columns[PersonID]" />
+                <inputColumn refId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[FullName]" cachedDataType="wstr" cachedName="FullName" cachedLength="50" externalMetadataColumnId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[FullName]" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].Columns[FullName]" />
+                <inputColumn refId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[PreferredName]" cachedDataType="wstr" cachedName="PreferredName" cachedLength="50" externalMetadataColumnId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[PreferredName]" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].Columns[PreferredName]" />
+                <inputColumn refId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[IsEmployee]" cachedDataType="bool" cachedName="IsEmployee"  externalMetadataColumnId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[IsEmployee]" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].Columns[IsEmployee]" />
+                <inputColumn refId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[IsSalesperson]" cachedDataType="bool" cachedName="IsSalesperson"  externalMetadataColumnId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[IsSalesperson]" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].Columns[IsSalesperson]" />
+                <inputColumn refId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[ValidFrom]" cachedDataType="dbTimeStamp2" cachedName="ValidFrom" cachedScale="7" externalMetadataColumnId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidFrom]" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidFrom]" />
+                <inputColumn refId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[ValidTo]" cachedDataType="dbTimeStamp2" cachedName="ValidTo" cachedScale="7" externalMetadataColumnId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidTo]" lineageId="Package\People\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidTo]" />
+                    </inputColumns>
+                    <externalMetadataColumns isUsed="True">
+                <externalMetadataColumn refId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[PersonID]" dataType="i4" name="PersonID" />
+                <externalMetadataColumn refId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[FullName]" dataType="wstr" length="50" name="FullName" />
+                <externalMetadataColumn refId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[PreferredName]" dataType="wstr" length="50" name="PreferredName" />
+                <externalMetadataColumn refId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[IsEmployee]" dataType="bool" name="IsEmployee" />
+                <externalMetadataColumn refId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[IsSalesperson]" dataType="bool" name="IsSalesperson" />
+                <externalMetadataColumn refId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidFrom]" dataType="dbTimeStamp2" scale="7" name="ValidFrom" />
+                <externalMetadataColumn refId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidTo]" dataType="dbTimeStamp2" scale="7" name="ValidTo" />
+                    </externalMetadataColumns>
+                  </input>
+                </inputs>
+                <outputs>
+                  <output refId="Package\People\Load stage\Destination.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input]">
+                    <outputColumns>
+                <outputColumn refId="Package\People\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\People\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+                <outputColumn refId="Package\People\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\People\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+                    </outputColumns>
+                    <externalMetadataColumns />
+                  </output>
+                </outputs>
+              </component>
+            </components>
+            <paths>
+              <path refId="Package\People\Load stage.Paths[OLE DB Source Output]" endId="Package\People\Load stage\Destination.Inputs[OLE DB Destination Input]" name="OLE DB Source Output" startId="Package\People\Load stage\Source.Outputs[OLE DB Source Output]" />
+            </paths>
+          </pipeline>
+        </DTS:ObjectData>
+      </DTS:Executable>
+      <DTS:Executable DTS:refId="Package\People\End extract" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Log the row count" DTS:DTSID="{BBE70D26-86FB-5809-8D7F-A0B7E520D628}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="End extract" DTS:ThreadHint="0">
+        <DTS:Variables />
+        <DTS:ObjectData>
+          <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_EndExtract @SourceTable = N&#x27;Application.People&#x27;, @PackageName = N&#x27;10_Stage_Application&#x27;;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+          </SQLTask:SqlTaskData>
+        </DTS:ObjectData>
+      </DTS:Executable>
+      </DTS:Executables>
+      <DTS:PrecedenceConstraints>
+        <DTS:PrecedenceConstraint DTS:refId="Package\People.PrecedenceConstraints[Constraint]" DTS:CreationName="" DTS:DTSID="{2C597E20-3706-56D3-BDD7-DE24752BF8F6}" DTS:From="Package\People\Begin extract" DTS:LogicalAnd="True" DTS:ObjectName="Constraint" DTS:To="Package\People\Load stage" />
+        <DTS:PrecedenceConstraint DTS:refId="Package\People.PrecedenceConstraints[Constraint 1]" DTS:CreationName="" DTS:DTSID="{AB376661-F025-58F0-B8C4-5224B87A886D}" DTS:From="Package\People\Load stage" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 1" DTS:To="Package\People\End extract" />
+      </DTS:PrecedenceConstraints>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\DeliveryMethods" DTS:CreationName="STOCK:SEQUENCE" DTS:Description="Application.DeliveryMethods -&gt; stage.Application_DeliveryMethods [Full]" DTS:DTSID="{D99616A2-99ED-527C-8247-5D8E33D964CD}" DTS:ExecutableType="STOCK:SEQUENCE" DTS:LocaleID="-1" DTS:ObjectName="DeliveryMethods">
+      <DTS:Variables>
+      </DTS:Variables>
+      <DTS:Executables>
+      <DTS:Executable DTS:refId="Package\DeliveryMethods\Begin extract" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Empty the stage table and read the extraction window" DTS:DTSID="{31635655-CF1D-53EE-B6DF-23F68A374EE4}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Begin extract" DTS:ThreadHint="0">
+        <DTS:Variables />
+        <DTS:ObjectData>
+          <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_BeginExtract @SourceTable = N&#x27;Application.DeliveryMethods&#x27;;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+          </SQLTask:SqlTaskData>
+        </DTS:ObjectData>
+      </DTS:Executable>
+      <DTS:Executable DTS:refId="Package\DeliveryMethods\Load stage" DTS:CreationName="Microsoft.Pipeline" DTS:Description="Data Flow Task" DTS:DTSID="{AA67F26F-7F02-5997-95EB-8D45147DEEEC}" DTS:ExecutableType="Microsoft.Pipeline" DTS:LocaleID="-1" DTS:ObjectName="Load stage" DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+        <DTS:Variables />
+        <DTS:ObjectData>
+          <pipeline version="1">
+            <components>
+              <component refId="Package\DeliveryMethods\Load stage\Source" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;7" description="OLE DB Source" name="Source" usesDispositions="true" version="7">
+                <properties>
+                  <property dataType="System.Int32" description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out." name="CommandTimeout">0</property>
+                  <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
+                  <property dataType="System.String" description="Specifies the variable that contains the name of the database object used to open a rowset." name="OpenRowsetVariable"></property>
+                  <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT s.DeliveryMethodID, s.DeliveryMethodName, s.ValidFrom, s.ValidTo
+FROM Application.DeliveryMethods AS s</property>
+                  <property dataType="System.String" description="The variable that contains the SQL command to be executed." name="SqlCommandVariable"></property>
+                  <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable from the data source." name="DefaultCodePage">1252</property>
+                  <property dataType="System.Boolean" description="Forces the use of the DefaultCodePage property value when describing character data." name="AlwaysUseDefaultCodePage">false</property>
+                  <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode" typeConverter="AccessMode">2</property>
+                  <property dataType="System.String" description="The mappings between the parameters in the SQL command and variables." name="ParameterMapping"></property>
+                </properties>
+                <connections>
+                  <connection refId="Package\DeliveryMethods\Load stage\Source.Connections[OleDbConnection]" connectionManagerID="{0FAD64BD-167A-544F-B7A1-74A228D81D11}:external" connectionManagerRefId="Project.ConnectionManagers[cm_WWI_Source]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+                </connections>
+                <outputs>
+                  <output refId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
+                    <outputColumns>
+                <outputColumn refId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[DeliveryMethodID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[DeliveryMethodID]" lineageId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[DeliveryMethodID]" name="DeliveryMethodID" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[DeliveryMethodName]" dataType="wstr" length="50" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[DeliveryMethodName]" lineageId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[DeliveryMethodName]" name="DeliveryMethodName" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidFrom]" dataType="dbTimeStamp2" scale="7" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidFrom]" lineageId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidFrom]" name="ValidFrom" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidTo]" dataType="dbTimeStamp2" scale="7" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidTo]" lineageId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidTo]" name="ValidTo" truncationRowDisposition="FailComponent" />
+                    </outputColumns>
+                    <externalMetadataColumns isUsed="True">
+                <externalMetadataColumn refId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[DeliveryMethodID]" dataType="i4" name="DeliveryMethodID" />
+                <externalMetadataColumn refId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[DeliveryMethodName]" dataType="wstr" length="50" name="DeliveryMethodName" />
+                <externalMetadataColumn refId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidFrom]" dataType="dbTimeStamp2" scale="7" name="ValidFrom" />
+                <externalMetadataColumn refId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidTo]" dataType="dbTimeStamp2" scale="7" name="ValidTo" />
+                    </externalMetadataColumns>
+                  </output>
+                  <output refId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
+                    <outputColumns>
+                <outputColumn refId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[DeliveryMethodID]" dataType="i4" lineageId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[DeliveryMethodID]" name="DeliveryMethodID" />
+                <outputColumn refId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[DeliveryMethodName]" dataType="wstr" length="50" lineageId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[DeliveryMethodName]" name="DeliveryMethodName" />
+                <outputColumn refId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidFrom]" dataType="dbTimeStamp2" scale="7" lineageId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidFrom]" name="ValidFrom" />
+                <outputColumn refId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidTo]" dataType="dbTimeStamp2" scale="7" lineageId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidTo]" name="ValidTo" />
+                <outputColumn refId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+                <outputColumn refId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+                    </outputColumns>
+                    <externalMetadataColumns />
+                  </output>
+                </outputs>
+              </component>
+              <component refId="Package\DeliveryMethods\Load stage\Destination" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4" description="OLE DB Destination" name="Destination" usesDispositions="true" version="4">
+                <properties>
+                  <property dataType="System.Int32" description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out." name="CommandTimeout">0</property>
+                  <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[stage].[Application_DeliveryMethods]</property>
+                  <property dataType="System.String" description="Specifies the variable that contains the name of the database object used to open a rowset." name="OpenRowsetVariable"></property>
+                  <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+                  <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable from the data source." name="DefaultCodePage">1252</property>
+                  <property dataType="System.Boolean" description="Forces the use of the DefaultCodePage property value when describing character data." name="AlwaysUseDefaultCodePage">false</property>
+                  <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode" typeConverter="AccessMode">3</property>
+                  <property dataType="System.Boolean" description="Indicates whether the values supplied for identity columns will be copied to the destination. If false, values for identity columns will be auto-generated at the destination. Applies only if fast load is turned on." name="FastLoadKeepIdentity">false</property>
+                  <property dataType="System.Boolean" description="Indicates whether the columns containing null will have null inserted in the destination. If false, columns containing null will have their default values inserted at the destination. Applies only if fast load is turned on." name="FastLoadKeepNulls">false</property>
+                  <property dataType="System.String" description="Specifies options to be used with fast load.  Applies only if fast load is turned on." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+                  <property dataType="System.Int32" description="Specifies when commits are issued during data insertion.  A value of 0 specifies that one commit will be issued at the end of data insertion.  Applies only if fast load is turned on." name="FastLoadMaxInsertCommitSize">2147483647</property>
+                </properties>
+                <connections>
+                  <connection refId="Package\DeliveryMethods\Load stage\Destination.Connections[OleDbConnection]" connectionManagerID="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}:external" connectionManagerRefId="Project.ConnectionManagers[cm_WWI_BI]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+                </connections>
+                <inputs>
+                  <input refId="Package\DeliveryMethods\Load stage\Destination.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
+                    <inputColumns>
+                <inputColumn refId="Package\DeliveryMethods\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[DeliveryMethodID]" cachedDataType="i4" cachedName="DeliveryMethodID"  externalMetadataColumnId="Package\DeliveryMethods\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[DeliveryMethodID]" lineageId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[DeliveryMethodID]" />
+                <inputColumn refId="Package\DeliveryMethods\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[DeliveryMethodName]" cachedDataType="wstr" cachedName="DeliveryMethodName" cachedLength="50" externalMetadataColumnId="Package\DeliveryMethods\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[DeliveryMethodName]" lineageId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[DeliveryMethodName]" />
+                <inputColumn refId="Package\DeliveryMethods\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[ValidFrom]" cachedDataType="dbTimeStamp2" cachedName="ValidFrom" cachedScale="7" externalMetadataColumnId="Package\DeliveryMethods\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidFrom]" lineageId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidFrom]" />
+                <inputColumn refId="Package\DeliveryMethods\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[ValidTo]" cachedDataType="dbTimeStamp2" cachedName="ValidTo" cachedScale="7" externalMetadataColumnId="Package\DeliveryMethods\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidTo]" lineageId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidTo]" />
+                    </inputColumns>
+                    <externalMetadataColumns isUsed="True">
+                <externalMetadataColumn refId="Package\DeliveryMethods\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[DeliveryMethodID]" dataType="i4" name="DeliveryMethodID" />
+                <externalMetadataColumn refId="Package\DeliveryMethods\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[DeliveryMethodName]" dataType="wstr" length="50" name="DeliveryMethodName" />
+                <externalMetadataColumn refId="Package\DeliveryMethods\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidFrom]" dataType="dbTimeStamp2" scale="7" name="ValidFrom" />
+                <externalMetadataColumn refId="Package\DeliveryMethods\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidTo]" dataType="dbTimeStamp2" scale="7" name="ValidTo" />
+                    </externalMetadataColumns>
+                  </input>
+                </inputs>
+                <outputs>
+                  <output refId="Package\DeliveryMethods\Load stage\Destination.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\DeliveryMethods\Load stage\Destination.Inputs[OLE DB Destination Input]">
+                    <outputColumns>
+                <outputColumn refId="Package\DeliveryMethods\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\DeliveryMethods\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+                <outputColumn refId="Package\DeliveryMethods\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\DeliveryMethods\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+                    </outputColumns>
+                    <externalMetadataColumns />
+                  </output>
+                </outputs>
+              </component>
+            </components>
+            <paths>
+              <path refId="Package\DeliveryMethods\Load stage.Paths[OLE DB Source Output]" endId="Package\DeliveryMethods\Load stage\Destination.Inputs[OLE DB Destination Input]" name="OLE DB Source Output" startId="Package\DeliveryMethods\Load stage\Source.Outputs[OLE DB Source Output]" />
+            </paths>
+          </pipeline>
+        </DTS:ObjectData>
+      </DTS:Executable>
+      <DTS:Executable DTS:refId="Package\DeliveryMethods\End extract" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Log the row count" DTS:DTSID="{2DED8AC0-10BB-5A75-AB3C-DA806FFCD22C}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="End extract" DTS:ThreadHint="0">
+        <DTS:Variables />
+        <DTS:ObjectData>
+          <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_EndExtract @SourceTable = N&#x27;Application.DeliveryMethods&#x27;, @PackageName = N&#x27;10_Stage_Application&#x27;;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+          </SQLTask:SqlTaskData>
+        </DTS:ObjectData>
+      </DTS:Executable>
+      </DTS:Executables>
+      <DTS:PrecedenceConstraints>
+        <DTS:PrecedenceConstraint DTS:refId="Package\DeliveryMethods.PrecedenceConstraints[Constraint]" DTS:CreationName="" DTS:DTSID="{97C3B6A4-49CC-5598-8A45-310483E367EE}" DTS:From="Package\DeliveryMethods\Begin extract" DTS:LogicalAnd="True" DTS:ObjectName="Constraint" DTS:To="Package\DeliveryMethods\Load stage" />
+        <DTS:PrecedenceConstraint DTS:refId="Package\DeliveryMethods.PrecedenceConstraints[Constraint 1]" DTS:CreationName="" DTS:DTSID="{21D3412E-9A18-520E-9C65-6BEFBA9B216A}" DTS:From="Package\DeliveryMethods\Load stage" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 1" DTS:To="Package\DeliveryMethods\End extract" />
+      </DTS:PrecedenceConstraints>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\PaymentMethods" DTS:CreationName="STOCK:SEQUENCE" DTS:Description="Application.PaymentMethods -&gt; stage.Application_PaymentMethods [Full]" DTS:DTSID="{9F3B3F79-1F25-5A2C-86C3-B6E50A799FE2}" DTS:ExecutableType="STOCK:SEQUENCE" DTS:LocaleID="-1" DTS:ObjectName="PaymentMethods">
+      <DTS:Variables>
+      </DTS:Variables>
+      <DTS:Executables>
+      <DTS:Executable DTS:refId="Package\PaymentMethods\Begin extract" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Empty the stage table and read the extraction window" DTS:DTSID="{8E26A0CC-5D3C-5725-B4E8-8390B5AB2D19}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Begin extract" DTS:ThreadHint="0">
+        <DTS:Variables />
+        <DTS:ObjectData>
+          <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_BeginExtract @SourceTable = N&#x27;Application.PaymentMethods&#x27;;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+          </SQLTask:SqlTaskData>
+        </DTS:ObjectData>
+      </DTS:Executable>
+      <DTS:Executable DTS:refId="Package\PaymentMethods\Load stage" DTS:CreationName="Microsoft.Pipeline" DTS:Description="Data Flow Task" DTS:DTSID="{787FA4DA-4A1D-58F8-9FFE-F3DA50A86030}" DTS:ExecutableType="Microsoft.Pipeline" DTS:LocaleID="-1" DTS:ObjectName="Load stage" DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+        <DTS:Variables />
+        <DTS:ObjectData>
+          <pipeline version="1">
+            <components>
+              <component refId="Package\PaymentMethods\Load stage\Source" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;7" description="OLE DB Source" name="Source" usesDispositions="true" version="7">
+                <properties>
+                  <property dataType="System.Int32" description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out." name="CommandTimeout">0</property>
+                  <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
+                  <property dataType="System.String" description="Specifies the variable that contains the name of the database object used to open a rowset." name="OpenRowsetVariable"></property>
+                  <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT s.PaymentMethodID, s.PaymentMethodName, s.ValidFrom, s.ValidTo
+FROM Application.PaymentMethods AS s</property>
+                  <property dataType="System.String" description="The variable that contains the SQL command to be executed." name="SqlCommandVariable"></property>
+                  <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable from the data source." name="DefaultCodePage">1252</property>
+                  <property dataType="System.Boolean" description="Forces the use of the DefaultCodePage property value when describing character data." name="AlwaysUseDefaultCodePage">false</property>
+                  <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode" typeConverter="AccessMode">2</property>
+                  <property dataType="System.String" description="The mappings between the parameters in the SQL command and variables." name="ParameterMapping"></property>
+                </properties>
+                <connections>
+                  <connection refId="Package\PaymentMethods\Load stage\Source.Connections[OleDbConnection]" connectionManagerID="{0FAD64BD-167A-544F-B7A1-74A228D81D11}:external" connectionManagerRefId="Project.ConnectionManagers[cm_WWI_Source]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+                </connections>
+                <outputs>
+                  <output refId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
+                    <outputColumns>
+                <outputColumn refId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[PaymentMethodID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[PaymentMethodID]" lineageId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[PaymentMethodID]" name="PaymentMethodID" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[PaymentMethodName]" dataType="wstr" length="50" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[PaymentMethodName]" lineageId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[PaymentMethodName]" name="PaymentMethodName" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidFrom]" dataType="dbTimeStamp2" scale="7" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidFrom]" lineageId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidFrom]" name="ValidFrom" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidTo]" dataType="dbTimeStamp2" scale="7" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidTo]" lineageId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidTo]" name="ValidTo" truncationRowDisposition="FailComponent" />
+                    </outputColumns>
+                    <externalMetadataColumns isUsed="True">
+                <externalMetadataColumn refId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[PaymentMethodID]" dataType="i4" name="PaymentMethodID" />
+                <externalMetadataColumn refId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[PaymentMethodName]" dataType="wstr" length="50" name="PaymentMethodName" />
+                <externalMetadataColumn refId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidFrom]" dataType="dbTimeStamp2" scale="7" name="ValidFrom" />
+                <externalMetadataColumn refId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidTo]" dataType="dbTimeStamp2" scale="7" name="ValidTo" />
+                    </externalMetadataColumns>
+                  </output>
+                  <output refId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
+                    <outputColumns>
+                <outputColumn refId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[PaymentMethodID]" dataType="i4" lineageId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[PaymentMethodID]" name="PaymentMethodID" />
+                <outputColumn refId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[PaymentMethodName]" dataType="wstr" length="50" lineageId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[PaymentMethodName]" name="PaymentMethodName" />
+                <outputColumn refId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidFrom]" dataType="dbTimeStamp2" scale="7" lineageId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidFrom]" name="ValidFrom" />
+                <outputColumn refId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidTo]" dataType="dbTimeStamp2" scale="7" lineageId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidTo]" name="ValidTo" />
+                <outputColumn refId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+                <outputColumn refId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+                    </outputColumns>
+                    <externalMetadataColumns />
+                  </output>
+                </outputs>
+              </component>
+              <component refId="Package\PaymentMethods\Load stage\Destination" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4" description="OLE DB Destination" name="Destination" usesDispositions="true" version="4">
+                <properties>
+                  <property dataType="System.Int32" description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out." name="CommandTimeout">0</property>
+                  <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[stage].[Application_PaymentMethods]</property>
+                  <property dataType="System.String" description="Specifies the variable that contains the name of the database object used to open a rowset." name="OpenRowsetVariable"></property>
+                  <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+                  <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable from the data source." name="DefaultCodePage">1252</property>
+                  <property dataType="System.Boolean" description="Forces the use of the DefaultCodePage property value when describing character data." name="AlwaysUseDefaultCodePage">false</property>
+                  <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode" typeConverter="AccessMode">3</property>
+                  <property dataType="System.Boolean" description="Indicates whether the values supplied for identity columns will be copied to the destination. If false, values for identity columns will be auto-generated at the destination. Applies only if fast load is turned on." name="FastLoadKeepIdentity">false</property>
+                  <property dataType="System.Boolean" description="Indicates whether the columns containing null will have null inserted in the destination. If false, columns containing null will have their default values inserted at the destination. Applies only if fast load is turned on." name="FastLoadKeepNulls">false</property>
+                  <property dataType="System.String" description="Specifies options to be used with fast load.  Applies only if fast load is turned on." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+                  <property dataType="System.Int32" description="Specifies when commits are issued during data insertion.  A value of 0 specifies that one commit will be issued at the end of data insertion.  Applies only if fast load is turned on." name="FastLoadMaxInsertCommitSize">2147483647</property>
+                </properties>
+                <connections>
+                  <connection refId="Package\PaymentMethods\Load stage\Destination.Connections[OleDbConnection]" connectionManagerID="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}:external" connectionManagerRefId="Project.ConnectionManagers[cm_WWI_BI]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+                </connections>
+                <inputs>
+                  <input refId="Package\PaymentMethods\Load stage\Destination.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
+                    <inputColumns>
+                <inputColumn refId="Package\PaymentMethods\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[PaymentMethodID]" cachedDataType="i4" cachedName="PaymentMethodID"  externalMetadataColumnId="Package\PaymentMethods\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[PaymentMethodID]" lineageId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[PaymentMethodID]" />
+                <inputColumn refId="Package\PaymentMethods\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[PaymentMethodName]" cachedDataType="wstr" cachedName="PaymentMethodName" cachedLength="50" externalMetadataColumnId="Package\PaymentMethods\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[PaymentMethodName]" lineageId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[PaymentMethodName]" />
+                <inputColumn refId="Package\PaymentMethods\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[ValidFrom]" cachedDataType="dbTimeStamp2" cachedName="ValidFrom" cachedScale="7" externalMetadataColumnId="Package\PaymentMethods\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidFrom]" lineageId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidFrom]" />
+                <inputColumn refId="Package\PaymentMethods\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[ValidTo]" cachedDataType="dbTimeStamp2" cachedName="ValidTo" cachedScale="7" externalMetadataColumnId="Package\PaymentMethods\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidTo]" lineageId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidTo]" />
+                    </inputColumns>
+                    <externalMetadataColumns isUsed="True">
+                <externalMetadataColumn refId="Package\PaymentMethods\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[PaymentMethodID]" dataType="i4" name="PaymentMethodID" />
+                <externalMetadataColumn refId="Package\PaymentMethods\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[PaymentMethodName]" dataType="wstr" length="50" name="PaymentMethodName" />
+                <externalMetadataColumn refId="Package\PaymentMethods\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidFrom]" dataType="dbTimeStamp2" scale="7" name="ValidFrom" />
+                <externalMetadataColumn refId="Package\PaymentMethods\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidTo]" dataType="dbTimeStamp2" scale="7" name="ValidTo" />
+                    </externalMetadataColumns>
+                  </input>
+                </inputs>
+                <outputs>
+                  <output refId="Package\PaymentMethods\Load stage\Destination.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\PaymentMethods\Load stage\Destination.Inputs[OLE DB Destination Input]">
+                    <outputColumns>
+                <outputColumn refId="Package\PaymentMethods\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\PaymentMethods\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+                <outputColumn refId="Package\PaymentMethods\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\PaymentMethods\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+                    </outputColumns>
+                    <externalMetadataColumns />
+                  </output>
+                </outputs>
+              </component>
+            </components>
+            <paths>
+              <path refId="Package\PaymentMethods\Load stage.Paths[OLE DB Source Output]" endId="Package\PaymentMethods\Load stage\Destination.Inputs[OLE DB Destination Input]" name="OLE DB Source Output" startId="Package\PaymentMethods\Load stage\Source.Outputs[OLE DB Source Output]" />
+            </paths>
+          </pipeline>
+        </DTS:ObjectData>
+      </DTS:Executable>
+      <DTS:Executable DTS:refId="Package\PaymentMethods\End extract" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Log the row count" DTS:DTSID="{3D2476D1-F7D5-5857-A627-4D1EEFEF57E0}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="End extract" DTS:ThreadHint="0">
+        <DTS:Variables />
+        <DTS:ObjectData>
+          <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_EndExtract @SourceTable = N&#x27;Application.PaymentMethods&#x27;, @PackageName = N&#x27;10_Stage_Application&#x27;;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+          </SQLTask:SqlTaskData>
+        </DTS:ObjectData>
+      </DTS:Executable>
+      </DTS:Executables>
+      <DTS:PrecedenceConstraints>
+        <DTS:PrecedenceConstraint DTS:refId="Package\PaymentMethods.PrecedenceConstraints[Constraint]" DTS:CreationName="" DTS:DTSID="{1D53350C-196E-53A4-936E-D89F8CDD6464}" DTS:From="Package\PaymentMethods\Begin extract" DTS:LogicalAnd="True" DTS:ObjectName="Constraint" DTS:To="Package\PaymentMethods\Load stage" />
+        <DTS:PrecedenceConstraint DTS:refId="Package\PaymentMethods.PrecedenceConstraints[Constraint 1]" DTS:CreationName="" DTS:DTSID="{181887D2-821E-5F77-A92A-12CC6FBA847D}" DTS:From="Package\PaymentMethods\Load stage" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 1" DTS:To="Package\PaymentMethods\End extract" />
+      </DTS:PrecedenceConstraints>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\TransactionTypes" DTS:CreationName="STOCK:SEQUENCE" DTS:Description="Application.TransactionTypes -&gt; stage.Application_TransactionTypes [Full]" DTS:DTSID="{8A63D246-AA8A-587F-A201-37BEC8FB7668}" DTS:ExecutableType="STOCK:SEQUENCE" DTS:LocaleID="-1" DTS:ObjectName="TransactionTypes">
+      <DTS:Variables>
+      </DTS:Variables>
+      <DTS:Executables>
+      <DTS:Executable DTS:refId="Package\TransactionTypes\Begin extract" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Empty the stage table and read the extraction window" DTS:DTSID="{5D9EDE63-71D9-5C8A-ABB6-324D457E01E1}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Begin extract" DTS:ThreadHint="0">
+        <DTS:Variables />
+        <DTS:ObjectData>
+          <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_BeginExtract @SourceTable = N&#x27;Application.TransactionTypes&#x27;;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+          </SQLTask:SqlTaskData>
+        </DTS:ObjectData>
+      </DTS:Executable>
+      <DTS:Executable DTS:refId="Package\TransactionTypes\Load stage" DTS:CreationName="Microsoft.Pipeline" DTS:Description="Data Flow Task" DTS:DTSID="{FB1C1AC9-8E89-5057-8B3B-86B6F43F7D06}" DTS:ExecutableType="Microsoft.Pipeline" DTS:LocaleID="-1" DTS:ObjectName="Load stage" DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+        <DTS:Variables />
+        <DTS:ObjectData>
+          <pipeline version="1">
+            <components>
+              <component refId="Package\TransactionTypes\Load stage\Source" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;7" description="OLE DB Source" name="Source" usesDispositions="true" version="7">
+                <properties>
+                  <property dataType="System.Int32" description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out." name="CommandTimeout">0</property>
+                  <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset"></property>
+                  <property dataType="System.String" description="Specifies the variable that contains the name of the database object used to open a rowset." name="OpenRowsetVariable"></property>
+                  <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT s.TransactionTypeID, s.TransactionTypeName, s.ValidFrom, s.ValidTo
+FROM Application.TransactionTypes AS s</property>
+                  <property dataType="System.String" description="The variable that contains the SQL command to be executed." name="SqlCommandVariable"></property>
+                  <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable from the data source." name="DefaultCodePage">1252</property>
+                  <property dataType="System.Boolean" description="Forces the use of the DefaultCodePage property value when describing character data." name="AlwaysUseDefaultCodePage">false</property>
+                  <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode" typeConverter="AccessMode">2</property>
+                  <property dataType="System.String" description="The mappings between the parameters in the SQL command and variables." name="ParameterMapping"></property>
+                </properties>
+                <connections>
+                  <connection refId="Package\TransactionTypes\Load stage\Source.Connections[OleDbConnection]" connectionManagerID="{0FAD64BD-167A-544F-B7A1-74A228D81D11}:external" connectionManagerRefId="Project.ConnectionManagers[cm_WWI_Source]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+                </connections>
+                <outputs>
+                  <output refId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
+                    <outputColumns>
+                <outputColumn refId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output].Columns[TransactionTypeID]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[TransactionTypeID]" lineageId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output].Columns[TransactionTypeID]" name="TransactionTypeID" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output].Columns[TransactionTypeName]" dataType="wstr" length="50" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[TransactionTypeName]" lineageId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output].Columns[TransactionTypeName]" name="TransactionTypeName" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidFrom]" dataType="dbTimeStamp2" scale="7" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidFrom]" lineageId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidFrom]" name="ValidFrom" truncationRowDisposition="FailComponent" />
+                <outputColumn refId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidTo]" dataType="dbTimeStamp2" scale="7" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidTo]" lineageId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidTo]" name="ValidTo" truncationRowDisposition="FailComponent" />
+                    </outputColumns>
+                    <externalMetadataColumns isUsed="True">
+                <externalMetadataColumn refId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[TransactionTypeID]" dataType="i4" name="TransactionTypeID" />
+                <externalMetadataColumn refId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[TransactionTypeName]" dataType="wstr" length="50" name="TransactionTypeName" />
+                <externalMetadataColumn refId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidFrom]" dataType="dbTimeStamp2" scale="7" name="ValidFrom" />
+                <externalMetadataColumn refId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output].ExternalColumns[ValidTo]" dataType="dbTimeStamp2" scale="7" name="ValidTo" />
+                    </externalMetadataColumns>
+                  </output>
+                  <output refId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
+                    <outputColumns>
+                <outputColumn refId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[TransactionTypeID]" dataType="i4" lineageId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[TransactionTypeID]" name="TransactionTypeID" />
+                <outputColumn refId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[TransactionTypeName]" dataType="wstr" length="50" lineageId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[TransactionTypeName]" name="TransactionTypeName" />
+                <outputColumn refId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidFrom]" dataType="dbTimeStamp2" scale="7" lineageId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidFrom]" name="ValidFrom" />
+                <outputColumn refId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidTo]" dataType="dbTimeStamp2" scale="7" lineageId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ValidTo]" name="ValidTo" />
+                <outputColumn refId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+                <outputColumn refId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+                    </outputColumns>
+                    <externalMetadataColumns />
+                  </output>
+                </outputs>
+              </component>
+              <component refId="Package\TransactionTypes\Load stage\Destination" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4" description="OLE DB Destination" name="Destination" usesDispositions="true" version="4">
+                <properties>
+                  <property dataType="System.Int32" description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out." name="CommandTimeout">0</property>
+                  <property dataType="System.String" description="Specifies the name of the database object used to open a rowset." name="OpenRowset">[stage].[Application_TransactionTypes]</property>
+                  <property dataType="System.String" description="Specifies the variable that contains the name of the database object used to open a rowset." name="OpenRowsetVariable"></property>
+                  <property dataType="System.String" description="The SQL command to be executed." name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+                  <property dataType="System.Int32" description="Specifies the column code page to use when code page information is unavailable from the data source." name="DefaultCodePage">1252</property>
+                  <property dataType="System.Boolean" description="Forces the use of the DefaultCodePage property value when describing character data." name="AlwaysUseDefaultCodePage">false</property>
+                  <property dataType="System.Int32" description="Specifies the mode used to access the database." name="AccessMode" typeConverter="AccessMode">3</property>
+                  <property dataType="System.Boolean" description="Indicates whether the values supplied for identity columns will be copied to the destination. If false, values for identity columns will be auto-generated at the destination. Applies only if fast load is turned on." name="FastLoadKeepIdentity">false</property>
+                  <property dataType="System.Boolean" description="Indicates whether the columns containing null will have null inserted in the destination. If false, columns containing null will have their default values inserted at the destination. Applies only if fast load is turned on." name="FastLoadKeepNulls">false</property>
+                  <property dataType="System.String" description="Specifies options to be used with fast load.  Applies only if fast load is turned on." name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+                  <property dataType="System.Int32" description="Specifies when commits are issued during data insertion.  A value of 0 specifies that one commit will be issued at the end of data insertion.  Applies only if fast load is turned on." name="FastLoadMaxInsertCommitSize">2147483647</property>
+                </properties>
+                <connections>
+                  <connection refId="Package\TransactionTypes\Load stage\Destination.Connections[OleDbConnection]" connectionManagerID="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}:external" connectionManagerRefId="Project.ConnectionManagers[cm_WWI_BI]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+                </connections>
+                <inputs>
+                  <input refId="Package\TransactionTypes\Load stage\Destination.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
+                    <inputColumns>
+                <inputColumn refId="Package\TransactionTypes\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[TransactionTypeID]" cachedDataType="i4" cachedName="TransactionTypeID"  externalMetadataColumnId="Package\TransactionTypes\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[TransactionTypeID]" lineageId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output].Columns[TransactionTypeID]" />
+                <inputColumn refId="Package\TransactionTypes\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[TransactionTypeName]" cachedDataType="wstr" cachedName="TransactionTypeName" cachedLength="50" externalMetadataColumnId="Package\TransactionTypes\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[TransactionTypeName]" lineageId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output].Columns[TransactionTypeName]" />
+                <inputColumn refId="Package\TransactionTypes\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[ValidFrom]" cachedDataType="dbTimeStamp2" cachedName="ValidFrom" cachedScale="7" externalMetadataColumnId="Package\TransactionTypes\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidFrom]" lineageId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidFrom]" />
+                <inputColumn refId="Package\TransactionTypes\Load stage\Destination.Inputs[OLE DB Destination Input].Columns[ValidTo]" cachedDataType="dbTimeStamp2" cachedName="ValidTo" cachedScale="7" externalMetadataColumnId="Package\TransactionTypes\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidTo]" lineageId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output].Columns[ValidTo]" />
+                    </inputColumns>
+                    <externalMetadataColumns isUsed="True">
+                <externalMetadataColumn refId="Package\TransactionTypes\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[TransactionTypeID]" dataType="i4" name="TransactionTypeID" />
+                <externalMetadataColumn refId="Package\TransactionTypes\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[TransactionTypeName]" dataType="wstr" length="50" name="TransactionTypeName" />
+                <externalMetadataColumn refId="Package\TransactionTypes\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidFrom]" dataType="dbTimeStamp2" scale="7" name="ValidFrom" />
+                <externalMetadataColumn refId="Package\TransactionTypes\Load stage\Destination.Inputs[OLE DB Destination Input].ExternalColumns[ValidTo]" dataType="dbTimeStamp2" scale="7" name="ValidTo" />
+                    </externalMetadataColumns>
+                  </input>
+                </inputs>
+                <outputs>
+                  <output refId="Package\TransactionTypes\Load stage\Destination.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\TransactionTypes\Load stage\Destination.Inputs[OLE DB Destination Input]">
+                    <outputColumns>
+                <outputColumn refId="Package\TransactionTypes\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\TransactionTypes\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+                <outputColumn refId="Package\TransactionTypes\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\TransactionTypes\Load stage\Destination.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+                    </outputColumns>
+                    <externalMetadataColumns />
+                  </output>
+                </outputs>
+              </component>
+            </components>
+            <paths>
+              <path refId="Package\TransactionTypes\Load stage.Paths[OLE DB Source Output]" endId="Package\TransactionTypes\Load stage\Destination.Inputs[OLE DB Destination Input]" name="OLE DB Source Output" startId="Package\TransactionTypes\Load stage\Source.Outputs[OLE DB Source Output]" />
+            </paths>
+          </pipeline>
+        </DTS:ObjectData>
+      </DTS:Executable>
+      <DTS:Executable DTS:refId="Package\TransactionTypes\End extract" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Log the row count" DTS:DTSID="{8089B66B-712A-56E9-A76C-F55A975D2FA3}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="End extract" DTS:ThreadHint="0">
+        <DTS:Variables />
+        <DTS:ObjectData>
+          <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_EndExtract @SourceTable = N&#x27;Application.TransactionTypes&#x27;, @PackageName = N&#x27;10_Stage_Application&#x27;;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+          </SQLTask:SqlTaskData>
+        </DTS:ObjectData>
+      </DTS:Executable>
+      </DTS:Executables>
+      <DTS:PrecedenceConstraints>
+        <DTS:PrecedenceConstraint DTS:refId="Package\TransactionTypes.PrecedenceConstraints[Constraint]" DTS:CreationName="" DTS:DTSID="{CFA45B1B-9939-5B4C-94EA-C55EAB4BCE8B}" DTS:From="Package\TransactionTypes\Begin extract" DTS:LogicalAnd="True" DTS:ObjectName="Constraint" DTS:To="Package\TransactionTypes\Load stage" />
+        <DTS:PrecedenceConstraint DTS:refId="Package\TransactionTypes.PrecedenceConstraints[Constraint 1]" DTS:CreationName="" DTS:DTSID="{2CEAD532-E3DC-566B-BBB3-EB77A110602A}" DTS:From="Package\TransactionTypes\Load stage" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 1" DTS:To="Package\TransactionTypes\End extract" />
+      </DTS:PrecedenceConstraints>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:DesignTimeProperties><![CDATA[<?xml version="1.0"?>
+<Objects Version="8">
+  <Package design-time-name="Package">
+    <LayoutInfo>
+      <GraphLayout Capacity="64" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+        <NodeLayout Size="200,42" Id="Package\Cities\Begin extract" TopLeft="30,20" />
+        <NodeLayout Size="200,42" Id="Package\Cities\Load stage" TopLeft="30,110" />
+        <NodeLayout Size="200,42" Id="Package\Cities\End extract" TopLeft="30,200" />
+        <EdgeLayout Id="Package\Cities.PrecedenceConstraints[Constraint]" TopLeft="130,62"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0,48" Start="0,0" End="0,40.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0,40.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package\Cities.PrecedenceConstraints[Constraint 1]" TopLeft="130,152"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0,48" Start="0,0" End="0,40.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0,40.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <ContainerLayout HeaderHeight="43" IsExpanded="True" PanelSize="260,287" Size="260,330" Id="Package\Cities" TopLeft="20,20" />
+        <NodeLayout Size="200,42" Id="Package\StateProvinces\Begin extract" TopLeft="30,20" />
+        <NodeLayout Size="200,42" Id="Package\StateProvinces\Load stage" TopLeft="30,110" />
+        <NodeLayout Size="200,42" Id="Package\StateProvinces\End extract" TopLeft="30,200" />
+        <EdgeLayout Id="Package\StateProvinces.PrecedenceConstraints[Constraint]" TopLeft="130,62"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0,48" Start="0,0" End="0,40.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0,40.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package\StateProvinces.PrecedenceConstraints[Constraint 1]" TopLeft="130,152"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0,48" Start="0,0" End="0,40.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0,40.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <ContainerLayout HeaderHeight="43" IsExpanded="True" PanelSize="260,287" Size="260,330" Id="Package\StateProvinces" TopLeft="310,20" />
+        <NodeLayout Size="200,42" Id="Package\Countries\Begin extract" TopLeft="30,20" />
+        <NodeLayout Size="200,42" Id="Package\Countries\Load stage" TopLeft="30,110" />
+        <NodeLayout Size="200,42" Id="Package\Countries\End extract" TopLeft="30,200" />
+        <EdgeLayout Id="Package\Countries.PrecedenceConstraints[Constraint]" TopLeft="130,62"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0,48" Start="0,0" End="0,40.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0,40.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package\Countries.PrecedenceConstraints[Constraint 1]" TopLeft="130,152"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0,48" Start="0,0" End="0,40.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0,40.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <ContainerLayout HeaderHeight="43" IsExpanded="True" PanelSize="260,287" Size="260,330" Id="Package\Countries" TopLeft="600,20" />
+        <NodeLayout Size="200,42" Id="Package\People\Begin extract" TopLeft="30,20" />
+        <NodeLayout Size="200,42" Id="Package\People\Load stage" TopLeft="30,110" />
+        <NodeLayout Size="200,42" Id="Package\People\End extract" TopLeft="30,200" />
+        <EdgeLayout Id="Package\People.PrecedenceConstraints[Constraint]" TopLeft="130,62"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0,48" Start="0,0" End="0,40.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0,40.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package\People.PrecedenceConstraints[Constraint 1]" TopLeft="130,152"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0,48" Start="0,0" End="0,40.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0,40.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <ContainerLayout HeaderHeight="43" IsExpanded="True" PanelSize="260,287" Size="260,330" Id="Package\People" TopLeft="890,20" />
+        <NodeLayout Size="200,42" Id="Package\DeliveryMethods\Begin extract" TopLeft="30,20" />
+        <NodeLayout Size="200,42" Id="Package\DeliveryMethods\Load stage" TopLeft="30,110" />
+        <NodeLayout Size="200,42" Id="Package\DeliveryMethods\End extract" TopLeft="30,200" />
+        <EdgeLayout Id="Package\DeliveryMethods.PrecedenceConstraints[Constraint]" TopLeft="130,62"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0,48" Start="0,0" End="0,40.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0,40.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package\DeliveryMethods.PrecedenceConstraints[Constraint 1]" TopLeft="130,152"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0,48" Start="0,0" End="0,40.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0,40.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <ContainerLayout HeaderHeight="43" IsExpanded="True" PanelSize="260,287" Size="260,330" Id="Package\DeliveryMethods" TopLeft="20,380" />
+        <NodeLayout Size="200,42" Id="Package\PaymentMethods\Begin extract" TopLeft="30,20" />
+        <NodeLayout Size="200,42" Id="Package\PaymentMethods\Load stage" TopLeft="30,110" />
+        <NodeLayout Size="200,42" Id="Package\PaymentMethods\End extract" TopLeft="30,200" />
+        <EdgeLayout Id="Package\PaymentMethods.PrecedenceConstraints[Constraint]" TopLeft="130,62"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0,48" Start="0,0" End="0,40.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0,40.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package\PaymentMethods.PrecedenceConstraints[Constraint 1]" TopLeft="130,152"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0,48" Start="0,0" End="0,40.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0,40.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <ContainerLayout HeaderHeight="43" IsExpanded="True" PanelSize="260,287" Size="260,330" Id="Package\PaymentMethods" TopLeft="310,380" />
+        <NodeLayout Size="200,42" Id="Package\TransactionTypes\Begin extract" TopLeft="30,20" />
+        <NodeLayout Size="200,42" Id="Package\TransactionTypes\Load stage" TopLeft="30,110" />
+        <NodeLayout Size="200,42" Id="Package\TransactionTypes\End extract" TopLeft="30,200" />
+        <EdgeLayout Id="Package\TransactionTypes.PrecedenceConstraints[Constraint]" TopLeft="130,62"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0,48" Start="0,0" End="0,40.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0,40.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package\TransactionTypes.PrecedenceConstraints[Constraint 1]" TopLeft="130,152"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0,48" Start="0,0" End="0,40.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0,40.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <ContainerLayout HeaderHeight="43" IsExpanded="True" PanelSize="260,287" Size="260,330" Id="Package\TransactionTypes" TopLeft="600,380" />
+      </GraphLayout>
+    </LayoutInfo>
+  </Package>
+  <TaskHost design-time-name="Package\Cities\Load stage">
+    <LayoutInfo>
+      <GraphLayout Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+        <NodeLayout Size="150,42" Id="Package\Cities\Load stage\Source" TopLeft="60,40" />
+        <NodeLayout Size="170,42" Id="Package\Cities\Load stage\Destination" TopLeft="50,160" />
+        <EdgeLayout Id="Package\Cities\Load stage.Paths[OLE DB Source Output]" TopLeft="135,82"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0,78" Start="0,0" End="0,70.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0,70.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </TaskHost>
+  <TaskHost design-time-name="Package\StateProvinces\Load stage">
+    <LayoutInfo>
+      <GraphLayout Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+        <NodeLayout Size="150,42" Id="Package\StateProvinces\Load stage\Source" TopLeft="60,40" />
+        <NodeLayout Size="170,42" Id="Package\StateProvinces\Load stage\Destination" TopLeft="50,160" />
+        <EdgeLayout Id="Package\StateProvinces\Load stage.Paths[OLE DB Source Output]" TopLeft="135,82"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0,78" Start="0,0" End="0,70.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0,70.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </TaskHost>
+  <TaskHost design-time-name="Package\Countries\Load stage">
+    <LayoutInfo>
+      <GraphLayout Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+        <NodeLayout Size="150,42" Id="Package\Countries\Load stage\Source" TopLeft="60,40" />
+        <NodeLayout Size="170,42" Id="Package\Countries\Load stage\Destination" TopLeft="50,160" />
+        <EdgeLayout Id="Package\Countries\Load stage.Paths[OLE DB Source Output]" TopLeft="135,82"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0,78" Start="0,0" End="0,70.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0,70.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </TaskHost>
+  <TaskHost design-time-name="Package\People\Load stage">
+    <LayoutInfo>
+      <GraphLayout Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+        <NodeLayout Size="150,42" Id="Package\People\Load stage\Source" TopLeft="60,40" />
+        <NodeLayout Size="170,42" Id="Package\People\Load stage\Destination" TopLeft="50,160" />
+        <EdgeLayout Id="Package\People\Load stage.Paths[OLE DB Source Output]" TopLeft="135,82"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0,78" Start="0,0" End="0,70.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0,70.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </TaskHost>
+  <TaskHost design-time-name="Package\DeliveryMethods\Load stage">
+    <LayoutInfo>
+      <GraphLayout Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+        <NodeLayout Size="150,42" Id="Package\DeliveryMethods\Load stage\Source" TopLeft="60,40" />
+        <NodeLayout Size="170,42" Id="Package\DeliveryMethods\Load stage\Destination" TopLeft="50,160" />
+        <EdgeLayout Id="Package\DeliveryMethods\Load stage.Paths[OLE DB Source Output]" TopLeft="135,82"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0,78" Start="0,0" End="0,70.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0,70.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </TaskHost>
+  <TaskHost design-time-name="Package\PaymentMethods\Load stage">
+    <LayoutInfo>
+      <GraphLayout Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+        <NodeLayout Size="150,42" Id="Package\PaymentMethods\Load stage\Source" TopLeft="60,40" />
+        <NodeLayout Size="170,42" Id="Package\PaymentMethods\Load stage\Destination" TopLeft="50,160" />
+        <EdgeLayout Id="Package\PaymentMethods\Load stage.Paths[OLE DB Source Output]" TopLeft="135,82"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0,78" Start="0,0" End="0,70.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0,70.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </TaskHost>
+  <TaskHost design-time-name="Package\TransactionTypes\Load stage">
+    <LayoutInfo>
+      <GraphLayout Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+        <NodeLayout Size="150,42" Id="Package\TransactionTypes\Load stage\Source" TopLeft="60,40" />
+        <NodeLayout Size="170,42" Id="Package\TransactionTypes\Load stage\Destination" TopLeft="50,160" />
+        <EdgeLayout Id="Package\TransactionTypes\Load stage.Paths[OLE DB Source Output]" TopLeft="135,82"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0,78" Start="0,0" End="0,70.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0,70.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </TaskHost>
+</Objects>]]></DTS:DesignTimeProperties>
+</DTS:Executable>

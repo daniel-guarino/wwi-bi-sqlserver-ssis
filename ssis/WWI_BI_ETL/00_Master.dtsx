@@ -1,0 +1,216 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/15/2026 10:00:00 AM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="DGUARINO-PC"
+  DTS:CreatorName="DGUARINO-PC\daniel"
+  DTS:Description="Runs the whole WWI_BI pipeline: start batch, 4 stage packages in parallel, dimensions, facts, validation, end batch."
+  DTS:DTSID="{F9765D5B-0134-57B0-8BB0-21A8489F6661}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="17.0.1016.0"
+  DTS:LocaleID="2070"
+  DTS:ObjectName="00_Master"
+  DTS:PackageType="5"
+  DTS:ProtectionLevel="0"
+  DTS:VersionGUID="{98F2792A-D101-54CD-A196-80E069D247C0}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:Variables>
+    <DTS:Variable DTS:CreationName="" DTS:DTSID="{107C9C61-EDFF-544D-9D1A-925FBD7E2D6C}" DTS:IncludeInDebugDump="6789" DTS:Namespace="User" DTS:ObjectName="LoadBatchID">
+      <DTS:VariableValue DTS:DataType="3">0</DTS:VariableValue>
+    </DTS:Variable>
+  </DTS:Variables>
+  <DTS:Executables>
+    <DTS:Executable DTS:refId="Package\Start batch" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Open the batch and freeze the upper bounds" DTS:DTSID="{B3AF472B-EF78-5E1D-ABBB-3FB84CF46043}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Start batch" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_StartBatch @LoadMode = ?;" SQLTask:ResultType="ResultSetType_SingleRow" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+          <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Project::pLoadMode" SQLTask:ParameterDirection="Input" SQLTask:DataType="129" SQLTask:ParameterSize="11" />
+          <SQLTask:ResultBinding SQLTask:ResultName="LoadBatchID" SQLTask:DtsVariableName="User::LoadBatchID" />
+        </SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Stage Application" DTS:CreationName="Microsoft.ExecutePackageTask" DTS:Description="Run 10_Stage_Application" DTS:DTSID="{68290C7B-901A-5CBC-8E69-3AD239638408}" DTS:ExecutableType="Microsoft.ExecutePackageTask" DTS:LocaleID="-1" DTS:ObjectName="Stage Application" DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <UseProjectReference>True</UseProjectReference>
+          <PackageName>10_Stage_Application.dtsx</PackageName>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Stage Sales" DTS:CreationName="Microsoft.ExecutePackageTask" DTS:Description="Run 11_Stage_Sales" DTS:DTSID="{37C55FBD-DEF3-50F1-92D2-01453D23C865}" DTS:ExecutableType="Microsoft.ExecutePackageTask" DTS:LocaleID="-1" DTS:ObjectName="Stage Sales" DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <UseProjectReference>True</UseProjectReference>
+          <PackageName>11_Stage_Sales.dtsx</PackageName>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Stage Purchasing" DTS:CreationName="Microsoft.ExecutePackageTask" DTS:Description="Run 12_Stage_Purchasing" DTS:DTSID="{32544844-5CA4-59F6-BADF-71EBA626FFE0}" DTS:ExecutableType="Microsoft.ExecutePackageTask" DTS:LocaleID="-1" DTS:ObjectName="Stage Purchasing" DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <UseProjectReference>True</UseProjectReference>
+          <PackageName>12_Stage_Purchasing.dtsx</PackageName>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Stage Warehouse" DTS:CreationName="Microsoft.ExecutePackageTask" DTS:Description="Run 13_Stage_Warehouse" DTS:DTSID="{18A84BB2-391C-5179-B970-79B20BD75454}" DTS:ExecutableType="Microsoft.ExecutePackageTask" DTS:LocaleID="-1" DTS:ObjectName="Stage Warehouse" DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <UseProjectReference>True</UseProjectReference>
+          <PackageName>13_Stage_Warehouse.dtsx</PackageName>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\20 Dim Static" DTS:CreationName="Microsoft.ExecutePackageTask" DTS:Description="Run 20_Dim_Static" DTS:DTSID="{F08F7D8B-1D65-51C0-9507-BE25F6D14AFB}" DTS:ExecutableType="Microsoft.ExecutePackageTask" DTS:LocaleID="-1" DTS:ObjectName="20 Dim Static" DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <UseProjectReference>True</UseProjectReference>
+          <PackageName>20_Dim_Static.dtsx</PackageName>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\21 Dim Reference" DTS:CreationName="Microsoft.ExecutePackageTask" DTS:Description="Run 21_Dim_Reference" DTS:DTSID="{69E3122B-DB8A-5E64-908B-8021C5818A0C}" DTS:ExecutableType="Microsoft.ExecutePackageTask" DTS:LocaleID="-1" DTS:ObjectName="21 Dim Reference" DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <UseProjectReference>True</UseProjectReference>
+          <PackageName>21_Dim_Reference.dtsx</PackageName>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\22 Dim History" DTS:CreationName="Microsoft.ExecutePackageTask" DTS:Description="Run 22_Dim_History" DTS:DTSID="{2C6ED933-F015-567B-8799-585D89EA2042}" DTS:ExecutableType="Microsoft.ExecutePackageTask" DTS:LocaleID="-1" DTS:ObjectName="22 Dim History" DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <UseProjectReference>True</UseProjectReference>
+          <PackageName>22_Dim_History.dtsx</PackageName>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\30 Fact Transaction" DTS:CreationName="Microsoft.ExecutePackageTask" DTS:Description="Run 30_Fact_Transaction" DTS:DTSID="{68F78FC5-67B7-5794-B9C1-B4FB07D0E6BC}" DTS:ExecutableType="Microsoft.ExecutePackageTask" DTS:LocaleID="-1" DTS:ObjectName="30 Fact Transaction" DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <UseProjectReference>True</UseProjectReference>
+          <PackageName>30_Fact_Transaction.dtsx</PackageName>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\31 Fact Accumulating" DTS:CreationName="Microsoft.ExecutePackageTask" DTS:Description="Run 31_Fact_Accumulating" DTS:DTSID="{6C02F220-8DEA-5AAB-8340-09B59C0FE55A}" DTS:ExecutableType="Microsoft.ExecutePackageTask" DTS:LocaleID="-1" DTS:ObjectName="31 Fact Accumulating" DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <UseProjectReference>True</UseProjectReference>
+          <PackageName>31_Fact_Accumulating.dtsx</PackageName>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\32 Fact Snapshot" DTS:CreationName="Microsoft.ExecutePackageTask" DTS:Description="Run 32_Fact_Snapshot" DTS:DTSID="{A4C165AB-9EC6-5D5A-AA2B-7AAC4F3A8A40}" DTS:ExecutableType="Microsoft.ExecutePackageTask" DTS:LocaleID="-1" DTS:ObjectName="32 Fact Snapshot" DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <UseProjectReference>True</UseProjectReference>
+          <PackageName>32_Fact_Snapshot.dtsx</PackageName>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\90 Validate" DTS:CreationName="Microsoft.ExecutePackageTask" DTS:Description="Run 90_Validate" DTS:DTSID="{47E7DC2A-C77B-5C47-8320-3110A77B2E46}" DTS:ExecutableType="Microsoft.ExecutePackageTask" DTS:LocaleID="-1" DTS:ObjectName="90 Validate" DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <UseProjectReference>True</UseProjectReference>
+          <PackageName>90_Validate.dtsx</PackageName>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\End batch" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Move the watermarks and mark the batch Succeeded" DTS:DTSID="{4FD33A7C-BCC9-5DE9-A99E-2837C684B1A4}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="End batch" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_EndBatch;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+        </SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint]" DTS:CreationName="" DTS:DTSID="{45D7460C-97E4-5E72-8AFA-8107EA3F66DF}" DTS:From="Package\Start batch" DTS:LogicalAnd="True" DTS:ObjectName="Constraint" DTS:To="Package\Stage Application" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 1]" DTS:CreationName="" DTS:DTSID="{6D10B2A2-3D51-5256-B340-AE4D9C1D6209}" DTS:From="Package\Start batch" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 1" DTS:To="Package\Stage Sales" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 2]" DTS:CreationName="" DTS:DTSID="{40CFD0F6-3D09-5182-B619-38EC96CED43F}" DTS:From="Package\Start batch" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 2" DTS:To="Package\Stage Purchasing" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 3]" DTS:CreationName="" DTS:DTSID="{249E44F0-7741-55D4-83BE-DF75904C83AF}" DTS:From="Package\Start batch" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 3" DTS:To="Package\Stage Warehouse" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 4]" DTS:CreationName="" DTS:DTSID="{90B2A0AA-6EC3-5F82-8DEE-18D1036DDEBE}" DTS:From="Package\Stage Application" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 4" DTS:To="Package\20 Dim Static" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 5]" DTS:CreationName="" DTS:DTSID="{9CF31120-41E1-5CAC-849F-BCF7409C83A8}" DTS:From="Package\Stage Sales" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 5" DTS:To="Package\20 Dim Static" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 6]" DTS:CreationName="" DTS:DTSID="{82100B4B-7FFA-5BBB-803C-126620F87997}" DTS:From="Package\Stage Purchasing" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 6" DTS:To="Package\20 Dim Static" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 7]" DTS:CreationName="" DTS:DTSID="{DE4DEF7F-A300-5047-AF22-F3D3184A3AB6}" DTS:From="Package\Stage Warehouse" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 7" DTS:To="Package\20 Dim Static" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 8]" DTS:CreationName="" DTS:DTSID="{28721AE4-E621-5944-B5A6-C56ECCA21738}" DTS:From="Package\20 Dim Static" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 8" DTS:To="Package\21 Dim Reference" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 9]" DTS:CreationName="" DTS:DTSID="{7A9B6087-9D9C-5F04-AFB8-F5A80DEDF269}" DTS:From="Package\21 Dim Reference" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 9" DTS:To="Package\22 Dim History" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 10]" DTS:CreationName="" DTS:DTSID="{CBD80B9F-1254-5938-B308-40C3894B65BF}" DTS:From="Package\22 Dim History" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 10" DTS:To="Package\30 Fact Transaction" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 11]" DTS:CreationName="" DTS:DTSID="{73A9E1F3-AFEE-56E7-BBA7-51A858AA4F6E}" DTS:From="Package\30 Fact Transaction" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 11" DTS:To="Package\31 Fact Accumulating" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 12]" DTS:CreationName="" DTS:DTSID="{CD5D6C3F-E257-5D14-8175-23D9257F3AA1}" DTS:From="Package\30 Fact Transaction" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 12" DTS:To="Package\32 Fact Snapshot" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 13]" DTS:CreationName="" DTS:DTSID="{BF810D88-9FEB-555A-BA2E-3A51B0136FFA}" DTS:From="Package\31 Fact Accumulating" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 13" DTS:To="Package\90 Validate" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 14]" DTS:CreationName="" DTS:DTSID="{AB126E8E-F696-537A-9477-D0F32B13CCEF}" DTS:From="Package\32 Fact Snapshot" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 14" DTS:To="Package\90 Validate" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 15]" DTS:CreationName="" DTS:DTSID="{6E6CF0E3-2D29-53A1-B172-6247A63B4A1A}" DTS:From="Package\90 Validate" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 15" DTS:To="Package\End batch" />
+  </DTS:PrecedenceConstraints>
+  <DTS:EventHandlers>
+    <DTS:EventHandler DTS:refId="Package.EventHandlers[OnError]" DTS:CreationName="OnError" DTS:DTSID="{EC515633-FBD0-53A3-AC6E-838B91C70072}" DTS:EventID="0" DTS:EventName="OnError" DTS:LocaleID="-1">
+      <DTS:Variables>
+        <DTS:Variable DTS:CreationName="" DTS:Description="The propagate property of the event" DTS:DTSID="{73C84CF7-4811-5BD9-ACE4-C42BC1234048}" DTS:IncludeInDebugDump="6789" DTS:Namespace="System" DTS:ObjectName="Propagate">
+          <DTS:VariableValue DTS:DataType="11">-1</DTS:VariableValue>
+        </DTS:Variable>
+      </DTS:Variables>
+      <DTS:Executables>
+    <DTS:Executable DTS:refId="Package.EventHandlers[OnError]\Fail batch" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Mark the running batch Failed; watermarks stay where they were" DTS:DTSID="{D0A18E86-B8B0-50A6-B63B-791AB300ACCF}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Fail batch" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_FailBatch @ErrorMessage = ?;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+          <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="System::ErrorDescription" SQLTask:ParameterDirection="Input" SQLTask:DataType="130" SQLTask:ParameterSize="4000" />
+        </SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+      </DTS:Executables>
+    </DTS:EventHandler>
+  </DTS:EventHandlers>
+  <DTS:DesignTimeProperties><![CDATA[<?xml version="1.0"?>
+<Objects Version="8">
+  <Package design-time-name="Package">
+    <LayoutInfo>
+      <GraphLayout Capacity="32" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+        <NodeLayout Size="230,42" Id="Package\Start batch" TopLeft="400,20" />
+        <NodeLayout Size="230,42" Id="Package\Stage Application" TopLeft="20,120" />
+        <NodeLayout Size="230,42" Id="Package\Stage Sales" TopLeft="280,120" />
+        <NodeLayout Size="230,42" Id="Package\Stage Purchasing" TopLeft="540,120" />
+        <NodeLayout Size="230,42" Id="Package\Stage Warehouse" TopLeft="800,120" />
+        <NodeLayout Size="230,42" Id="Package\20 Dim Static" TopLeft="400,220" />
+        <NodeLayout Size="230,42" Id="Package\21 Dim Reference" TopLeft="400,300" />
+        <NodeLayout Size="230,42" Id="Package\22 Dim History" TopLeft="400,380" />
+        <NodeLayout Size="230,42" Id="Package\30 Fact Transaction" TopLeft="400,460" />
+        <NodeLayout Size="230,42" Id="Package\31 Fact Accumulating" TopLeft="270,560" />
+        <NodeLayout Size="230,42" Id="Package\32 Fact Snapshot" TopLeft="530,560" />
+        <NodeLayout Size="230,42" Id="Package\90 Validate" TopLeft="400,660" />
+        <NodeLayout Size="230,42" Id="Package\End batch" TopLeft="400,760" />
+        <EdgeLayout Id="Package.PrecedenceConstraints[Constraint]" TopLeft="515.0,62"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="-380.0,58" Start="0,0" End="-380.0,50.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="-380.0,50.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package.PrecedenceConstraints[Constraint 1]" TopLeft="515.0,62"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="-120.0,58" Start="0,0" End="-120.0,50.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="-120.0,50.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package.PrecedenceConstraints[Constraint 2]" TopLeft="515.0,62"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="140.0,58" Start="0,0" End="140.0,50.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="140.0,50.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package.PrecedenceConstraints[Constraint 3]" TopLeft="515.0,62"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="400.0,58" Start="0,0" End="400.0,50.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="400.0,50.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package.PrecedenceConstraints[Constraint 4]" TopLeft="135.0,162"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="380.0,58" Start="0,0" End="380.0,50.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="380.0,50.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package.PrecedenceConstraints[Constraint 5]" TopLeft="395.0,162"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="120.0,58" Start="0,0" End="120.0,50.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="120.0,50.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package.PrecedenceConstraints[Constraint 6]" TopLeft="655.0,162"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="-140.0,58" Start="0,0" End="-140.0,50.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="-140.0,50.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package.PrecedenceConstraints[Constraint 7]" TopLeft="915.0,162"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="-400.0,58" Start="0,0" End="-400.0,50.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="-400.0,50.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package.PrecedenceConstraints[Constraint 8]" TopLeft="515.0,262"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0.0,38" Start="0,0" End="0.0,30.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0.0,30.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package.PrecedenceConstraints[Constraint 9]" TopLeft="515.0,342"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0.0,38" Start="0,0" End="0.0,30.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0.0,30.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package.PrecedenceConstraints[Constraint 10]" TopLeft="515.0,422"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0.0,38" Start="0,0" End="0.0,30.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0.0,30.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package.PrecedenceConstraints[Constraint 11]" TopLeft="515.0,502"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="-130.0,58" Start="0,0" End="-130.0,50.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="-130.0,50.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package.PrecedenceConstraints[Constraint 12]" TopLeft="515.0,502"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="130.0,58" Start="0,0" End="130.0,50.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="130.0,50.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package.PrecedenceConstraints[Constraint 13]" TopLeft="385.0,602"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="130.0,58" Start="0,0" End="130.0,50.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="130.0,50.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package.PrecedenceConstraints[Constraint 14]" TopLeft="645.0,602"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="-130.0,58" Start="0,0" End="-130.0,50.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="-130.0,50.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+        <EdgeLayout Id="Package.PrecedenceConstraints[Constraint 15]" TopLeft="515.0,702"><EdgeLayout.Curve><mssgle:Curve StartConnector="{assembly:Null}" EndConnector="0.0,58" Start="0,0" End="0.0,50.5"><mssgle:Curve.Segments><mssgle:SegmentCollection Capacity="5"><mssgle:LineSegment End="0.0,50.5" /></mssgle:SegmentCollection></mssgle:Curve.Segments></mssgle:Curve></EdgeLayout.Curve><EdgeLayout.Labels><EdgeLabelCollection /></EdgeLayout.Labels></EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </Package>
+</Objects>]]></DTS:DesignTimeProperties>
+</DTS:Executable>

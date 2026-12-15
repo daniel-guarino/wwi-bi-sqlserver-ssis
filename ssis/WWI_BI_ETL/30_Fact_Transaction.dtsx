@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/15/2026 10:00:00 AM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="DGUARINO-PC"
+  DTS:CreatorName="DGUARINO-PC\daniel"
+  DTS:Description="Transaction facts, loaded in parallel."
+  DTS:DTSID="{BBFC1062-0302-5F59-894E-E039CFD8682C}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="17.0.1016.0"
+  DTS:LocaleID="2070"
+  DTS:ObjectName="30_Fact_Transaction"
+  DTS:PackageType="5"
+  DTS:ProtectionLevel="0"
+  DTS:VersionGUID="{4EFD3A2D-D2F6-5695-9CAE-64E73A990573}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:Variables>
+  </DTS:Variables>
+  <DTS:Executables>
+    <DTS:Executable DTS:refId="Package\FactSale" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="FactSale" DTS:DTSID="{A5171C7D-6639-5894-9D04-4D79F2C49602}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="FactSale" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_LoadFactSale;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+        </SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\FactOrderLine" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="FactOrderLine" DTS:DTSID="{70134EA5-F79A-57ED-A7C5-EC5442FF3765}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="FactOrderLine" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_LoadFactOrderLine;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+        </SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\FactCustomerTransaction" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="FactCustomerTransaction" DTS:DTSID="{A8403A12-DCD9-52EF-932F-5B69CD3CCC59}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="FactCustomerTransaction" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_LoadFactCustomerTransaction;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+        </SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\FactPurchaseLine" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="FactPurchaseLine" DTS:DTSID="{7F2FA811-4D99-5698-8A36-FCB38DC0C597}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="FactPurchaseLine" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_LoadFactPurchaseLine;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+        </SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\FactSupplierTransaction" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="FactSupplierTransaction" DTS:DTSID="{4948CAFB-3C18-587B-8A08-098D5CDC2256}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="FactSupplierTransaction" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_LoadFactSupplierTransaction;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+        </SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\FactStockMovement" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="FactStockMovement" DTS:DTSID="{6B9AD2CE-3C4A-5136-A9B3-1A7465B38E15}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="FactStockMovement" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}" SQLTask:SqlStatementSource="EXEC etl.usp_LoadFactStockMovement;" SQLTask:ResultType="ResultSetType_None" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+        </SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+  </DTS:PrecedenceConstraints>
+  <DTS:DesignTimeProperties><![CDATA[<?xml version="1.0"?>
+<Objects Version="8">
+  <Package design-time-name="Package">
+    <LayoutInfo>
+      <GraphLayout Capacity="32" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+        <NodeLayout Size="230,42" Id="Package\FactSale" TopLeft="40,40" />
+        <NodeLayout Size="230,42" Id="Package\FactOrderLine" TopLeft="300,40" />
+        <NodeLayout Size="230,42" Id="Package\FactCustomerTransaction" TopLeft="560,40" />
+        <NodeLayout Size="230,42" Id="Package\FactPurchaseLine" TopLeft="40,140" />
+        <NodeLayout Size="230,42" Id="Package\FactSupplierTransaction" TopLeft="300,140" />
+        <NodeLayout Size="230,42" Id="Package\FactStockMovement" TopLeft="560,140" />
+      </GraphLayout>
+    </LayoutInfo>
+  </Package>
+</Objects>]]></DTS:DesignTimeProperties>
+</DTS:Executable>

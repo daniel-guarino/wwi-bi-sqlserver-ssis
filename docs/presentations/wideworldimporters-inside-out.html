@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WideWorldImporters inside out</title>
+<meta name="claude:search" content="Interactive slide presentation about the WideWorldImporters SQL Server sample database. It explains the Application, Sales, Purchasing, Warehouse, Website and History tables areas, and walks step by step through the order-to-cash and procure-to-pay flows. Includes a horizontal, clickable macro map of the links between areas, with comments on every box and arrow. Dark Azure-style colour blocks: night-blue background, blue, navy and cyan, navigable with arrows and keyboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:light-dark(#fff,#0b1a2e);--ink:light-dark(#11203a,#eaf3fc);--mute:light-dark(#4b5a6e,#a7bbd3);--em:#0078d4;--emk:light-dark(#005a9e,#50e6ff);--pk:light-dark(#deecf9,#163a63);--pki:light-dark(#003a6c,#deecf9);--line:light-dark(#11203a,#2f4a6b);--soft:light-dark(#f3f8fd,#0f2340)}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
+h2{font-size:clamp(30px,4.2vw,50px)}
+p{margin:0 0 12px;max-width:66ch}
+code{font:500 .92em/1.3 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+#deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+#deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr)}
+.tag{padding:clamp(24px,4vw,56px);display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.tag.e{background:var(--em);color:#fff}
+.tag.p{background:var(--pk);color:var(--pki)}
+.tag.k{background:#243a5e;color:#fff}
+.tag small{font-size:15px;font-weight:500;opacity:.85}
+.tag .big{font-size:clamp(44px,7vw,92px);font-weight:800;line-height:.95;letter-spacing:-.02em;overflow-wrap:anywhere}
+.tag .lede{font-size:clamp(17px,1.6vw,20px);font-weight:500;max-width:30ch}
+.body{padding:clamp(24px,4vw,56px);display:flex;flex-direction:column;gap:22px}
+.body h2{max-width:22ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:2px;background:var(--line);border:2px solid var(--line)}
+.cell{background:var(--bg);padding:16px 18px}
+.cell h3{font-size:18px;margin-bottom:6px}
+.cell p{font-size:15px;color:var(--mute);margin:0}
+.cell code{display:block;margin-bottom:8px;color:var(--emk);font-size:13.5px}
+.note{border-left:6px solid var(--em);padding:10px 16px;background:var(--soft);font-size:15.5px}
+@media(max-width:820px){.s{grid-template-columns:1fr;align-content:start}.tag{justify-content:flex-start}.tag .big{font-size:clamp(40px,12vw,64px)}}
+</style>
+
+<main id="deck" aria-label="Slides">
+
+<section class="s" id="start" aria-label="Cover">
+  <div class="tag k">
+    <small>SQL Server · Microsoft sample database</small>
+    <div>
+      <div class="big">Wide World Importers</div>
+      <p class="lede" style="margin-top:18px">How a distributor's data tells the business story: what each area stores and how the records are born.</p>
+    </div>
+    <small>Use ← → or the buttons below. Click an area on the map to jump straight to it.</small>
+  </div>
+  <div class="body">
+    <style>
+      .map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+      .map button{border:2px solid var(--line);background:var(--bg);text-align:left;padding:14px 16px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s}
+      .map button:hover{transform:translateY(-3px)}
+      .map b{font-size:clamp(17px,1.7vw,21px);font-weight:800}
+      .map span{font-size:13.5px;color:var(--mute)}
+      .map .e{background:var(--em);color:#fff;border-color:var(--em)}.map .e span{color:#fff}
+      .map .p{background:var(--pk);color:var(--pki);border-color:var(--pk)}.map .p span{color:var(--pki)}
+      .map .w{grid-column:1/-1}
+      .flow{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;font-size:13.5px;font-weight:700;color:var(--emk)}
+      @media(max-width:520px){.map{grid-template-columns:1fr}.flow{display:none}}
+    </style>
+    <h2>Two business cycles, one warehouse in the middle</h2>
+    <div class="map">
+      <button class="w" data-go="website"><b>Website</b><span>The front door: views and procedures called by the online store</span></button>
+      <div class="flow"><span>↓ customers order</span><span>↓ stock reserved</span><span>↓ replenishment</span></div>
+      <button class="e" data-go="sales"><b>Sales</b><span>Customers, orders, invoices, payments received</span></button>
+      <button data-go="warehouse"><b>Warehouse</b><span>Items, stock, movements, sensors</span></button>
+      <button class="p" data-go="purchasing"><b>Purchasing</b><span>Suppliers, purchase orders, payments</span></button>
+      <div class="flow"><span>← stock issues</span><span>⇄</span><span>stock receipts →</span></div>
+      <button class="w" data-go="application"><b>Application</b><span>The foundation: geography, people, payment and delivery methods, transaction types</span></button>
+      <button class="w" data-go="history"><b>History tables</b><span>The automatic archive of every version of the master data</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="s full" id="map" aria-label="Macro map">
+  <style>
+    .s.full{grid-template-columns:minmax(0,1fr)}
+    .mh{display:flex;justify-content:space-between;align-items:end;gap:16px 40px;flex-wrap:wrap}
+    .mh small{font-size:15px;font-weight:700;color:var(--emk)}
+    .mh h2{margin-top:6px;max-width:24ch}
+    .mh p{margin:0;max-width:40ch;color:var(--mute)}
+    .mapwrap{overflow-x:auto;border:2px solid var(--line);background:var(--soft)}
+    #macro{display:block;width:100%;min-width:1000px;height:auto}
+    #macro [data-id]{cursor:pointer;transition:opacity .2s}
+    #macro [data-id]:focus{outline:none}
+    #macro .dim{opacity:.18}
+    #macro .nd rect{fill:var(--bg);stroke:var(--ink);stroke-width:2.5}
+    #macro .nd text{fill:var(--ink)}
+    #macro .nd.e rect{fill:var(--em);stroke:var(--em)}#macro .nd.e text{fill:#fff}
+    #macro .nd.p rect{fill:var(--pk);stroke:var(--pk)}#macro .nd.p text{fill:var(--pki)}
+    #macro .nd.k rect{fill:#243a5e;stroke:#243a5e}#macro .nd.k text{fill:#fff}
+    #macro .nd.d rect{stroke-dasharray:8 6}
+    #macro .nd.on rect,#macro .nd:focus-visible rect{stroke:var(--emk);stroke-width:6}
+    #macro .t{font:800 20px "Schibsted Grotesk",system-ui,sans-serif}
+    #macro .sb{font:500 15px "Schibsted Grotesk",system-ui,sans-serif}
+    #macro .ed .v{fill:none;stroke:var(--ink);stroke-width:2.5}
+    #macro .ed .h{fill:none;stroke:transparent;stroke-width:22;pointer-events:stroke}
+    #macro .ed.dash .v{stroke-dasharray:7 6}
+    #macro .ed.on .v,#macro .ed:focus-visible .v{stroke:var(--emk);stroke-width:5}
+    #macro .ed text{font:700 16px "Schibsted Grotesk",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--soft);stroke-width:7px;stroke-linejoin:round}
+    #macro .ah{fill:var(--ink)}
+    .cm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:start;border-left:6px solid var(--em);padding:4px 0 4px 18px}
+    .cm b{font-size:19px;font-weight:800;display:block;margin-bottom:4px}
+    .cm p{margin:0}
+    .cmn{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .cmn button{min-height:44px;min-width:44px;padding:0 14px;border:2px solid var(--line);background:var(--bg);font-weight:700}
+    .cmn span{font-size:14px;font-weight:700;min-width:4.5em;text-align:center}
+    @media(max-width:700px){.cm{grid-template-columns:1fr}}
+  </style>
+  <div class="body">
+    <div class="mh">
+      <div><small>Big picture</small><h2>Everything connected: each arrow is information moving from one area to another</h2></div>
+      <p>Click a box or an arrow to read its comment, or walk through the map with the arrows in the panel below.</p>
+    </div>
+    <div class="mapwrap"><svg id="macro" viewBox="0 0 1200 550" role="group" aria-label="Map of the WideWorldImporters areas and the links between them"></svg></div>
+    <div class="cm">
+      <div id="cmt" aria-live="polite"><b>Start anywhere</b><p>At the top is the simulator that generates the data; in the middle, the two business cycles with the warehouse at the centre; at the bottom, master data and history; on the right, the outflow to the data warehouse.</p></div>
+      <div class="cmn"><button id="cprev" type="button" aria-label="Previous comment">←</button><span id="cpos">19 notes</span><button id="cnext" type="button" aria-label="Next comment">→</button><button id="call" type="button">Show all</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="application" aria-label="Application">
+  <div class="tag p">
+    <small>Application schema</small>
+    <div><div class="big">Application</div><p class="lede" style="margin-top:18px">The master data that every other module references.</p></div>
+    <small>Changes rarely, read by everything.</small>
+  </div>
+  <div class="body">
+    <h2>The shared foundation: where, who and how</h2>
+    <div class="grid">
+      <div class="cell"><code>Countries → StateProvinces → Cities</code><h3>Geography</h3><p>Location hierarchy. Customers, suppliers and delivery addresses always point to a city.</p></div>
+      <div class="cell"><code>People</code><h3>Everyone</h3><p>Employees, salespeople, customer and supplier contacts in a single table, told apart by flags such as IsEmployee and IsSalesperson.</p></div>
+      <div class="cell"><code>DeliveryMethods · PaymentMethods</code><h3>How goods are delivered and paid for</h3><p>Courier, own transport; bank transfer, cheque, card. Used in orders, invoices and transactions.</p></div>
+      <div class="cell"><code>TransactionTypes</code><h3>Movement types</h3><p>Customer invoice, payment received, supplier invoice, stock receipt and stock issue. Classifies every ledger.</p></div>
+      <div class="cell"><code>SystemParameters</code><h3>The company itself</h3><p>Address and general settings of Wide World Importers.</p></div>
+    </div>
+    <p class="note">Almost every table in the database has <code>LastEditedBy</code>, a key to <code>Application.People</code> that records which user made the last change.</p>
+  </div>
+</section>
+
+<section class="s" id="sales" aria-label="Sales">
+  <div class="tag e">
+    <small>Sales schema</small>
+    <div><div class="big">Sales</div><p class="lede" style="margin-top:18px">The sales cycle, from the customer's order to cash in the bank.</p></div>
+    <small>Order-to-cash</small>
+  </div>
+  <div class="body">
+    <h2>Who buys, what they ordered, what was invoiced and what is still owed</h2>
+    <div class="grid">
+      <div class="cell"><code>Customers · CustomerCategories · BuyingGroups</code><h3>Customers</h3><p>Credit limit, payment terms, standard discount and credit hold. <code style="display:inline;color:inherit">BillToCustomerID</code> allows billing a head office.</p></div>
+      <div class="cell"><code>Orders + OrderLines</code><h3>Orders</h3><p>The customer's request. Each line stores the quantity ordered and the quantity actually picked; whatever is missing becomes a backorder.</p></div>
+      <div class="cell"><code>Invoices + InvoiceLines</code><h3>Invoicing</h3><p>Issued when the goods ship. Lines carry tax and profit; delivery data is stored as JSON.</p></div>
+      <div class="cell"><code>CustomerTransactions</code><h3>Customer ledger</h3><p>Invoices as debits, payments as credits, outstanding balance and finalised status.</p></div>
+      <div class="cell"><code>SpecialDeals</code><h3>Promotions</h3><p>Dated discounts by item, customer, buying group, category or stock group.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="purchasing" aria-label="Purchasing">
+  <div class="tag p">
+    <small>Purchasing schema</small>
+    <div><div class="big">Purchasing</div><p class="lede" style="margin-top:18px">The mirror of Sales, on the side of those who sell to the company.</p></div>
+    <small>Procure-to-pay</small>
+  </div>
+  <div class="body">
+    <h2>Replenish stock, receive goods, pay suppliers</h2>
+    <div class="grid">
+      <div class="cell"><code>Suppliers · SupplierCategories</code><h3>Suppliers</h3><p>Toy, packaging and clothing manufacturers. With contacts, payment terms and bank details.</p></div>
+      <div class="cell"><code>PurchaseOrders + PurchaseOrderLines</code><h3>Purchase orders</h3><p>How much was ordered and how much has arrived (ReceivedOuters). A flag shows when the order is closed.</p></div>
+      <div class="cell"><code>SupplierTransactions</code><h3>Supplier ledger</h3><p>Invoices the company receives and payments it makes. The balance is what the company owes.</p></div>
+    </div>
+    <p class="note">Notice the symmetry: <code>Orders ↔ PurchaseOrders</code> and <code>CustomerTransactions ↔ SupplierTransactions</code>. The same design, with money flowing the other way.</p>
+  </div>
+</section>
+
+<section class="s" id="warehouse" aria-label="Warehouse">
+  <div class="tag k">
+    <small>Warehouse schema</small>
+    <div><div class="big">Warehouse</div><p class="lede" style="margin-top:18px">Product and stock: where sales and purchasing meet.</p></div>
+    <small>Snapshot + movements + sensors</small>
+  </div>
+  <div class="body">
+    <h2>Current stock is the sum of every movement</h2>
+    <style>
+      .eq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;align-items:stretch}
+      .eq div{padding:16px;border:2px solid var(--line)}
+      .eq b{display:block;font-size:22px;font-weight:800}
+      .eq .e{background:var(--em);color:#fff;border-color:var(--em)}
+      .eq .p{background:var(--pk);color:var(--pki);border-color:var(--pk)}
+    </style>
+    <div class="eq" aria-label="How stock is calculated">
+      <div class="p"><b>+ receipts</b>goods received from suppliers in StockItemTransactions</div>
+      <div class="e"><b>− issues</b>items invoiced to customers in StockItemTransactions</div>
+      <div><b>= QuantityOnHand</b>in StockItemHoldings, the current snapshot</div>
+    </div>
+    <div class="grid">
+      <div class="cell"><code>StockItems</code><h3>Catalogue</h3><p>Price, recommended retail price, tax, packaging, chilled-item flag and extra fields in JSON.</p></div>
+      <div class="cell"><code>StockGroups · Colors · PackageTypes</code><h3>Classification</h3><p>Item groupings and attributes, used in promotions and analysis.</p></div>
+      <div class="cell"><code>StockItemHoldings</code><h3>Current stock</h3><p>Quantity, bin location, reorder level, target stock level and last cost price.</p></div>
+      <div class="cell"><code>ColdRoomTemperatures · VehicleTemperatures</code><h3>IoT sensors</h3><p>Automatic readings from the cold room and the delivery vans. In-memory tables because of the write volume.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="website" aria-label="Website">
+  <div class="tag e">
+    <small>Website schema</small>
+    <div><div class="big">Website</div><p class="lede" style="margin-top:18px">Stores no data: it is the database's API for the online store.</p></div>
+    <small>15 objects in your instance</small>
+  </div>
+  <div class="body">
+    <h2>The web application goes through procedures and never writes to tables directly</h2>
+    <style>
+      .stack3{display:grid;gap:2px;background:var(--line);border:2px solid var(--line)}
+      .stack3 div{background:var(--bg);padding:16px 18px;display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:14px}
+      .stack3 b{font-weight:800}
+      .stack3 .e{background:var(--em);color:#fff}
+      @media(max-width:520px){.stack3 div{grid-template-columns:1fr;gap:2px}}
+    </style>
+    <div class="stack3">
+      <div class="e"><b>Online store</b><span>Customers search, log in and place orders</span></div>
+      <div><b>Website.*</b><span>Views (customers, suppliers, vehicle temperatures) and procedures for search, login, ordering and recording sensor readings</span></div>
+      <div><b>Tables</b><span>Sales, Warehouse, Application: touched only through the layer above</span></div>
+    </div>
+    <p class="note">This separation applies security and business rules in a single place. It is also where the database demonstrates Row-Level Security: each user sees only the rows of their own sales territory.</p>
+  </div>
+</section>
+
+<section class="s" id="history" aria-label="History tables">
+  <div class="tag p">
+    <small>_Archive tables</small>
+    <div><div class="big">History tables</div><p class="lede" style="margin-top:18px">Every old version of the master data, kept by SQL Server itself.</p></div>
+    <small>Temporal tables</small>
+  </div>
+  <div class="body">
+    <h2>Only what changes over time is versioned; facts are not</h2>
+    <style>
+      .tl{display:grid;gap:8px}
+      .tl div{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr);gap:12px;align-items:center}
+      .tl i{display:block;height:34px;background:var(--pk);color:var(--pki);font-style:normal;font-size:13.5px;font-weight:700;padding:7px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .tl i.now{background:var(--em);color:#fff}
+      .tl span{font-size:14px;color:var(--mute)}
+    </style>
+    <div class="tl" aria-label="Example versions of an item">
+      <div><span>2014-02</span><i style="width:45%">Price 13.00 · _Archive</i></div>
+      <div><span>2015-07</span><i style="width:65%">Price 14.50 · _Archive</i></div>
+      <div><span>Today</span><i class="now" style="width:100%">Price 15.00 · StockItems</i></div>
+    </div>
+    <p style="font-size:13.5px;color:var(--mute);margin:-10px 0 0">Illustrative values.</p>
+    <div class="grid">
+      <div class="cell"><h3>Versioned</h3><p>Customers, Suppliers, StockItems, People, Cities, categories, colours… Prices and credit limits change, so the value on each date matters.</p></div>
+      <div class="cell"><h3>Not versioned</h3><p>Orders, Invoices, PurchaseOrders, transactions. An order is a recorded fact; corrections come in as new movements.</p></div>
+    </div>
+    <p class="note">Querying the past: <code>SELECT * FROM Warehouse.StockItems FOR SYSTEM_TIME AS OF '2015-01-01'</code></p>
+  </div>
+</section>
+
+<section class="s" id="order-to-cash" aria-label="Sales flow">
+  <div class="tag e">
+    <small>Flow 1 of 2</small>
+    <div><div class="big">Order-to-cash</div><p class="lede" style="margin-top:18px">Follow an order step by step and see which tables receive data.</p></div>
+    <small>Click a step or use “Next step”.</small>
+  </div>
+  <div class="body" data-flow="sell"></div>
+</section>
+
+<section class="s" id="procure-to-pay" aria-label="Purchasing flow">
+  <div class="tag p">
+    <small>Flow 2 of 2</small>
+    <div><div class="big">Procure-to-pay</div><p class="lede" style="margin-top:18px">From low stock to a paid supplier.</p></div>
+    <small>Click a step or use “Next step”.</small>
+  </div>
+  <div class="body" data-flow="buy"></div>
+</section>
+
+<section class="s" id="data-origin" aria-label="How the data is generated">
+  <div class="tag k">
+    <small>Data origin</small>
+    <div><div class="big">Who writes?</div><p class="lede" style="margin-top:18px">In the story, a company at work. In reality, a simulator.</p></div>
+    <small>Two layers</small>
+  </div>
+  <div class="body">
+    <h2>The data is synthetic, generated day by day by DataLoadSimulation</h2>
+    <div class="grid">
+      <div class="cell"><h3>In the story</h3><p>Salespeople and back office in an internal application, customers on the website through the Website schema, sensors sending readings. IDs come from the <code style="display:inline;color:inherit">Sequences</code> schema (<code style="display:inline;color:inherit">NEXT VALUE FOR</code>, not IDENTITY), so the application can reserve numbers before inserting.</p></div>
+      <div class="cell"><h3>In reality</h3><p><code style="display:inline;color:inherit">PopulateDataToCurrentDate</code> installs procedures that simulate a day of operations in the order of the flows: orders, picking, invoicing, purchasing, receipts, payments and master-data changes. Then it repeats up to today.</p></div>
+      <div class="cell"><h3>After operations</h3><p>The <code style="display:inline;color:inherit">Integration</code> schema extracts the changes from each area to load the WideWorldImportersDW data warehouse.</p></div>
+    </div>
+    <style>
+      .pipe{display:flex;flex-wrap:wrap;gap:8px}
+      .pipe span{padding:8px 12px;background:var(--soft);border:2px solid var(--line);font-weight:700;font-size:14.5px}
+      .pipe span.e{background:var(--em);color:#fff;border-color:var(--em)}
+    </style>
+    <div class="pipe" aria-label="Data pipeline">
+      <span>DataLoadSimulation</span><span>→</span><span class="e">WideWorldImporters (OLTP)</span><span>→</span><span>Integration</span><span>→</span><span>SSIS</span><span>→</span><span class="e">WideWorldImportersDW</span>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="your-instance" aria-label="Your instance">
+  <div class="tag e">
+    <small>localhost\SQLEXPRESS · SQL Server 17</small>
+    <div><div class="big">Your database today</div><p class="lede" style="margin-top:18px">What is installed and what is missing to have data up to 2026.</p></div>
+    <small>Checked in SSMS on 2026-12-13</small>
+  </div>
+  <div class="body">
+    <h2>The data stops in May 2016; the simulator is ready to run</h2>
+    <style>
+      .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:2px;background:var(--line);border:2px solid var(--line)}
+      .kpi div{background:var(--bg);padding:18px}
+      .kpi b{display:block;font-size:clamp(28px,3.4vw,40px);font-weight:800;line-height:1.05}
+      .kpi .hi{background:var(--em);color:#fff}
+      .kpi span{font-size:14px}
+      pre{background:#243a5e;color:#eaf3fc;padding:16px 18px;margin:0;font:14px/1.5 ui-monospace,Consolas,monospace;overflow-x:auto}
+      .cp{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+      .cp button{min-height:44px;padding:0 16px;border:2px solid var(--line);background:var(--bg);font-weight:700}
+    </style>
+    <div class="kpi">
+      <div class="hi"><b>73,595</b><span>orders in Sales.Orders</span></div>
+      <div><b>2013-01-01</b><span>first order</span></div>
+      <div><b>2016-05-31</b><span>last order</span></div>
+      <div><b>5</b><span>procedures in DataLoadSimulation</span></div>
+    </div>
+    <div class="cp"><h3 style="font-size:19px">To extend the data up to today</h3><button id="copy" type="button">Copy code</button></div>
+    <pre id="sql">EXEC DataLoadSimulation.PopulateDataToCurrentDate
+    @AverageNumberOfCustomerOrdersPerDay = 60,
+    @SaturdayPercentageOfNormalWorkDay = 50,
+    @SundayPercentageOfNormalWorkDay = 0,
+    @IsSilentMode = 1,
+    @AreDatesPrinted = 1;</pre>
+    <p class="note">That is more than 10 years to simulate: on SQL Express it can take hours. Take a backup first, or lower the number of orders per day.</p>
+  </div>
+</section>
+
+</main>
+
+<style>
+nav{display:flex;align-items:center;gap:12px;padding:10px max(16px,3vw);border-top:2px solid var(--line);background:var(--bg)}
+nav button{min-height:44px;min-width:44px;padding:0 16px;border:2px solid var(--line);background:var(--bg);font-weight:700}
+nav button:disabled{opacity:.35;cursor:default}
+#dots{flex:1;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#dots button{min-width:0;min-height:0;width:28px;height:28px;padding:0;border:0;background:transparent;display:grid;place-items:center}
+#dots button::after{content:"";width:10px;height:10px;background:var(--line);opacity:.3}
+#dots button[aria-current=true]::after{background:var(--emk);opacity:1;width:22px}
+#count{font-size:14px;font-weight:700;white-space:nowrap}
+.fl{display:grid;gap:22px}
+.steps{display:grid;gap:2px;background:var(--line);border:2px solid var(--line)}
+.steps button{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;text-align:left;padding:12px 16px;border:0;background:var(--bg);min-height:44px}
+.steps button b{font-weight:800}
+.steps button[aria-pressed=true]{background:var(--em);color:#fff}
+.steps button[aria-pressed=true] .n{background:#fff;color:#0078d4}
+.n{width:1.9em;height:1.9em;display:grid;place-items:center;background:var(--soft);font-weight:800;font-size:14px}
+.det{border:2px solid var(--line);padding:16px 18px;display:grid;gap:12px}
+.det p{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{padding:5px 10px;font-size:14px;font-weight:700;background:var(--pk);color:var(--pki)}
+.chips span.w{background:var(--em);color:#fff}
+.fl .nx{justify-self:start;min-height:44px;padding:0 18px;border:2px solid var(--line);background:var(--bg);font-weight:700}
+</style>
+<nav aria-label="Slide navigation">
+  <button id="prev" type="button" aria-label="Previous slide">←</button>
+  <div id="dots"></div>
+  <span id="count"></span>
+  <button id="next" type="button" aria-label="Next slide">→</button>
+</nav>
+
+<script>
+{
+const flows={
+  sell:{h:"One order crosses four areas and leaves a trail in seven tables",steps:[
+    {t:"Customer orders",d:"A salesperson, the back office or the customer on the website records the order. IDs come from the sequences.",w:["Sales.Orders","Sales.OrderLines"],r:["Sales.Customers","Warehouse.StockItems","Sales.SpecialDeals","Website.*"]},
+    {t:"Warehouse picks",d:"Picking fills in the quantity picked on each line. If stock is short, a backorder is created and linked to the original order.",w:["Sales.OrderLines","Sales.Orders"],r:["Warehouse.StockItemHoldings"]},
+    {t:"Shipment and invoice",d:"The goods ship and the invoice is issued, with tax and profit per line and the delivery data in JSON.",w:["Sales.Invoices","Sales.InvoiceLines"],r:["Application.DeliveryMethods"]},
+    {t:"Stock goes down",d:"Each invoiced line creates an issue movement with a negative quantity, and the item's current balance drops.",w:["Warehouse.StockItemTransactions","Warehouse.StockItemHoldings"],r:["Application.TransactionTypes"]},
+    {t:"Customer owes",d:"The invoice enters the customer ledger as a debit and stays open until the payment due date.",w:["Sales.CustomerTransactions"],r:["Application.TransactionTypes"]},
+    {t:"Customer pays",d:"The payment comes in as a credit, the outstanding balance reaches zero and the transaction is marked as finalised.",w:["Sales.CustomerTransactions"],r:["Application.PaymentMethods"]}]},
+  buy:{h:"Replenishment is triggered by stock and closes with the supplier being paid",steps:[
+    {t:"Stock below minimum",d:"When the quantity on hand falls below the reorder level, the item needs to be ordered.",w:[],r:["Warehouse.StockItemHoldings","Warehouse.StockItems"]},
+    {t:"Order to supplier",d:"A purchase order is created for the item's supplier, with quantities up to the target stock level.",w:["Purchasing.PurchaseOrders","Purchasing.PurchaseOrderLines"],r:["Purchasing.Suppliers"]},
+    {t:"Goods arrive",d:"The receipt records the outers received on each line; when everything has arrived, the order closes.",w:["Purchasing.PurchaseOrderLines","Purchasing.PurchaseOrders"],r:[]},
+    {t:"Stock goes up",d:"Each receipt creates a positive receipt movement and updates the item's quantity and last cost price.",w:["Warehouse.StockItemTransactions","Warehouse.StockItemHoldings"],r:["Application.TransactionTypes"]},
+    {t:"Supplier invoice",d:"The invoice received enters the supplier ledger: it is what the company owes.",w:["Purchasing.SupplierTransactions"],r:[]},
+    {t:"Company pays",d:"The payment to the supplier clears the balance, within the agreed terms.",w:["Purchasing.SupplierTransactions"],r:["Application.PaymentMethods"]}]}
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+for(const el of document.querySelectorAll("[data-flow]")){
+  const f=flows[el.dataset.flow];let cur=0;
+  el.innerHTML=`<div class="fl"><h2>${esc(f.h)}</h2><div class="steps" role="group" aria-label="Steps">${f.steps.map((s,i)=>`<button type="button" data-i="${i}"><span class="n">${i+1}</span><b>${esc(s.t)}</b></button>`).join("")}</div><div class="det" aria-live="polite"></div><button class="nx" type="button">Next step →</button></div>`;
+  const det=el.querySelector(".det"),btns=[...el.querySelectorAll(".steps button")];
+  const show=i=>{cur=i;btns.forEach((b,j)=>b.setAttribute("aria-pressed",j===i));const s=f.steps[i];
+    det.innerHTML=`<p><b>${i+1}. ${esc(s.t)}.</b> ${esc(s.d)}</p>${s.w.length?`<div><p style="font-size:14px;font-weight:700;margin-bottom:6px">Writes to</p><div class="chips">${s.w.map(t=>`<span class="w">${esc(t)}</span>`).join("")}</div></div>`:""}${s.r.length?`<div><p style="font-size:14px;font-weight:700;margin-bottom:6px">Reads</p><div class="chips">${s.r.map(t=>`<span>${esc(t)}</span>`).join("")}</div></div>`:""}`;};
+  btns.forEach(b=>b.addEventListener("click",()=>show(+b.dataset.i)));
+  el.querySelector(".nx").addEventListener("click",()=>show((cur+1)%f.steps.length));
+  show(0);
+}
+const M=document.getElementById("macro"),cmt=document.getElementById("cmt"),cpos=document.getElementById("cpos");
+const INTRO="<b>Start anywhere</b><p>At the top is the simulator that generates the data; in the middle, the two business cycles with the warehouse at the centre; at the bottom, master data and history; on the right, the outflow to the data warehouse.</p>";
+const N=[
+ {id:"sim",x:260,y:16,w:690,h:72,c:"d",t:"DataLoadSimulation",s:["generates one day of operations at a time, in flow order"],cm:"Not part of the fictitious company: it is the engine that creates the data. For each simulated day it creates orders, picks, invoices, purchases, receives and pays, in the same order as the business flows. In your database the data stops at 2016-05-31 because it has not been run yet."},
+ {id:"web",x:20,y:170,w:150,h:150,c:"p",t:"Website",s:["online store","views +","procedures"],cm:"The customers' front door. It stores no data of its own: it has views and stored procedures that the online store calls to search items, log in and place orders. This is where Row-Level Security comes in."},
+ {id:"sales",x:260,y:150,w:170,h:190,c:"e",t:"Sales",s:["customers","orders","invoices","payments in","promotions"],cm:"The sales cycle: customers (Customers, BuyingGroups), orders (Orders, OrderLines), invoices (Invoices, InvoiceLines), customer ledger (CustomerTransactions) and promotions (SpecialDeals)."},
+ {id:"wh",x:520,y:150,w:170,h:190,c:"k",t:"Warehouse",s:["items","current stock","movements","IoT sensors"],cm:"The centre of the model, where sales and purchasing cross: catalogue (StockItems), current stock (StockItemHoldings), movement ledger (StockItemTransactions) and sensor readings from the cold room and the vans."},
+ {id:"pur",x:780,y:150,w:170,h:190,c:"p",t:"Purchasing",s:["suppliers","purchases","receipts","payments"],cm:"The purchasing cycle, the mirror of Sales: suppliers (Suppliers), purchase orders (PurchaseOrders, PurchaseOrderLines) and supplier ledger (SupplierTransactions)."},
+ {id:"int",x:1040,y:150,w:140,h:190,c:"",t:"Integration",s:["extracts what","changed","→ DW"],cm:"The bridge to analytics. The Integration schema's procedures return what changed in each area since the last load, and an SSIS package uses them to load WideWorldImportersDW."},
+ {id:"seq",x:20,y:440,w:150,h:90,c:"",t:"Sequences",s:["document","numbers"],cm:"The Sequences schema provides the numbers for orders, invoices, purchases and transactions (NEXT VALUE FOR), instead of IDENTITY columns. That way the application can reserve the number before inserting."},
+ {id:"app",x:260,y:440,w:430,h:90,c:"",t:"Application",s:["geography · people · methods · transaction types"],cm:"The shared master data: geography (Countries, StateProvinces, Cities), people (People), delivery and payment methods, transaction types and company parameters."},
+ {id:"hist",x:780,y:440,w:170,h:90,c:"p d",t:"History tables",s:["old versions","(_Archive)"],cm:"The _Archive tables of the temporal tables. They automatically keep every old version of the master data, with the period during which it was valid."}];
+const E=[
+ {id:"e9",f:["sim","sales","wh","pur"],dash:1,d:["M345,88V146","M605,88V146","M865,88V146"],x:475,y:124,l:"simulates",k:"DataLoadSimulation → Sales, Warehouse, Purchasing",cm:"The simulation procedures write directly to the tables of the three operational areas. During the load they switch the temporal tables off and back on, so they can write history with past dates."},
+ {id:"e1",f:["web","sales"],d:["M170,245H256"],x:214,y:233,l:"orders",k:"Website → Sales",cm:"An order placed on the website lands in Sales.Orders and Sales.OrderLines through procedures, never through a direct INSERT from the application. The website also reads customers and items to show to the user."},
+ {id:"e2",f:["sales","wh"],d:["M430,215H516"],x:475,y:203,l:"issues",k:"Sales → Warehouse",cm:"When an invoice is issued, each line creates an issue movement in StockItemTransactions, with a negative quantity, and the quantity in StockItemHoldings goes down."},
+ {id:"e3",f:["wh","sales"],d:["M520,285H434"],x:475,y:309,l:"lookup",k:"Warehouse → Sales",cm:"Before picking an order, picking checks the available stock. If there is not enough, the line is partially picked and a backorder is created."},
+ {id:"e5",f:["wh","pur"],d:["M690,285H776"],x:735,y:309,l:"reorder",k:"Warehouse → Purchasing",cm:"When the quantity on hand falls below the ReorderLevel, the item is ordered from the supplier up to the TargetStockLevel, creating PurchaseOrders and PurchaseOrderLines."},
+ {id:"e4",f:["pur","wh"],d:["M780,215H694"],x:735,y:203,l:"receipts",k:"Purchasing → Warehouse",cm:"When the goods arrive, the receipt updates ReceivedOuters on the purchase line and creates a positive receipt movement in StockItemTransactions. The item's stock and last cost price are updated."},
+ {id:"e7",f:["app","sales","wh","pur"],d:["M300,440V344","M560,440V344","M650,440V418H820V344"],x:430,y:424,l:"references",k:"Application → every area",cm:"Every area points to Application: customers and suppliers have a city, transactions have a type and a payment method, and almost every row has LastEditedBy pointing to Application.People."},
+ {id:"e8",f:["app","pur","hist"],dash:1,d:["M690,485H776","M920,340V436"],x:735,y:470,l:"versions",k:"Master data → History tables",cm:"Only master data is versioned: Application, Customers, Suppliers, StockItems and their categories. Orders, invoices and transactions are not, because they are facts. The past is queried with FOR SYSTEM_TIME AS OF."},
+ {id:"e10",f:["seq","sales"],d:["M170,485H215V300H256"],x:192,y:520,l:"IDs",k:"Sequences → Sales",cm:"Key columns such as OrderID and InvoiceID use DEFAULT NEXT VALUE FOR Sequences.*. The same happens in Purchasing and Warehouse."},
+ {id:"e6",f:["sales","wh","pur","int"],d:["M345,340V390H1110V344","!M605,340V390","!M865,340V390"],x:1000,y:414,l:"changes",k:"Sales, Warehouse, Purchasing → Integration",cm:"Orders, sales, purchases, stock movements and transactions from the operational areas are extracted incrementally into the data warehouse, in a dimensional model."}];
+const T=["sim","e9","web","e1","sales","e2","e3","wh","e5","pur","e4","app","e7","hist","e8","seq","e10","int","e6"];
+const A=Object.fromEntries([...N,...E].map(o=>[o.id,o]));
+M.innerHTML=`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>`+
+ E.map(e=>`<g class="ed${e.dash?" dash":""}" data-id="${e.id}" tabindex="0" role="button" aria-label="${esc(e.k)}">${e.d.map(p=>`<path class="h" d="${p.replace("!","")}"/>`).join("")}${e.d.map(p=>`<path class="v" d="${p.replace("!","")}"${p[0]==="!"?"":' marker-end="url(#ar)"'}/>`).join("")}<text x="${e.x}" y="${e.y}" text-anchor="middle">${esc(e.l)}</text></g>`).join("")+
+ N.map(n=>`<g class="nd ${n.c}" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.t)}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}"/><text class="t" x="${n.x+14}" y="${n.y+32}">${esc(n.t)}</text>${n.s.map((l,i)=>`<text class="sb" x="${n.x+14}" y="${n.y+58+i*20}">${esc(l)}</text>`).join("")}</g>`).join("");
+let mc=-1;
+const msel=id=>{mc=T.indexOf(id);const o=A[id],rel=new Set([id]);
+ if(o.f)o.f.forEach(x=>rel.add(x));else E.forEach(e=>{if(e.f.includes(id)){rel.add(e.id);e.f.forEach(x=>rel.add(x))}});
+ M.querySelectorAll("[data-id]").forEach(g=>{g.classList.toggle("dim",!rel.has(g.dataset.id));g.classList.toggle("on",g.dataset.id===id)});
+ cmt.innerHTML=`<b>${esc(o.k||o.t)}</b><p>${esc(o.cm)}</p>`;cpos.textContent=`${mc+1} / ${T.length}`;};
+M.addEventListener("click",ev=>{const g=ev.target.closest("[data-id]");if(g)msel(g.dataset.id)});
+M.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){const g=ev.target.closest("[data-id]");if(g){ev.preventDefault();msel(g.dataset.id)}}});
+document.getElementById("cnext").addEventListener("click",()=>msel(T[(mc+1)%T.length]));
+document.getElementById("cprev").addEventListener("click",()=>msel(T[(mc-1+T.length)%T.length]));
+document.getElementById("call").addEventListener("click",()=>{mc=-1;M.querySelectorAll("[data-id]").forEach(g=>g.classList.remove("dim","on"));cmt.innerHTML=INTRO;cpos.textContent=`${T.length} notes`;});
+const deck=document.getElementById("deck"),slides=[...deck.querySelectorAll(".s")],dots=document.getElementById("dots"),cnt=document.getElementById("count"),pv=document.getElementById("prev"),nx=document.getElementById("next");
+dots.innerHTML=slides.map((s,i)=>`<button type="button" aria-label="${esc(s.getAttribute("aria-label"))}" data-i="${i}"></button>`).join("");
+const db=[...dots.children];let idx=0;
+const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));slides[i].scrollIntoView({behavior:"smooth",inline:"start",block:"nearest"});};
+const mark=i=>{idx=i;db.forEach((b,j)=>b.setAttribute("aria-current",j===i));cnt.textContent=`${i+1} / ${slides.length}`;pv.disabled=i===0;nx.disabled=i===slides.length-1;
+  try{history.replaceState(null,"","#"+slides[i].id)}catch(e){}};
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&e.intersectionRatio>.6)mark(slides.indexOf(e.target));},{root:deck,threshold:[.6]});
+slides.forEach(s=>io.observe(s));
+pv.addEventListener("click",()=>go(idx-1));nx.addEventListener("click",()=>go(idx+1));
+db.forEach(b=>b.addEventListener("click",()=>go(+b.dataset.i)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(slides.findIndex(s=>s.id===b.dataset.go))));
+document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();go(idx+1)}if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(idx-1)}});
+const cp=document.getElementById("copy");
+cp.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(document.getElementById("sql").textContent);cp.textContent="Copied"}catch(e){cp.textContent="Select and copy"}setTimeout(()=>cp.textContent="Copy code",1800)});
+const start=()=>{const h=location.hash.slice(1),i=slides.findIndex(s=>s.id===h);mark(i<0?0:i);if(i>0)slides[i].scrollIntoView({inline:"start",block:"nearest"});};
+start();window.addEventListener("hashchange",()=>{const i=slides.findIndex(s=>s.id===location.hash.slice(1));if(i>=0&&i!==idx)go(i)});
+}
+</script>
+</body>
+</html>

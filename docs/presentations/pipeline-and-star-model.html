@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WWI_BI pipeline and model</title>
+<meta name="claude:search" content="Slide presentation for the WideWorldImporters BI project on SQL Server. It explains the SSIS pipeline layers (stage, etl, dw, rpt), one batch step by step, the stage loading patterns and the control tables, and shows the fact-dimension model with an interactive star diagram per fact, a bus matrix and the dimension catalogue. Dark Azure colour blocks, navigable left and right with arrows and keyboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+:root{--bg:#0b1a2e;--ink:#eaf3fc;--mute:#a7bbd3;--em:#0078d4;--cy:#50e6ff;--navy:#243a5e;--pk:#163a63;--pki:#deecf9;--line:#2f4a6b;--soft:#0f2340}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,3.6vw,44px)}
+h3{font-size:18px}
+p{margin:0 0 12px;max-width:66ch}
+code{font:500 .9em/1.3 ui-monospace,Consolas,monospace;color:var(--cy);overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+#deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+#deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr)}
+.s.full{grid-template-columns:minmax(0,1fr)}
+.tag{padding:clamp(24px,4vw,56px);display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.tag.e{background:var(--em);color:#fff}
+.tag.p{background:var(--pk);color:var(--pki)}
+.tag.k{background:var(--navy);color:#fff}
+.tag small{font-size:15px;font-weight:500;opacity:.85}
+.tag .big{font-size:clamp(40px,6vw,84px);font-weight:800;line-height:.95;letter-spacing:-.02em;overflow-wrap:anywhere}
+.tag .lede{font-size:clamp(17px,1.5vw,20px);font-weight:500;max-width:30ch;margin-top:18px}
+.body{padding:clamp(24px,4vw,56px);display:flex;flex-direction:column;gap:20px}
+.body h2{max-width:24ch}
+.mh small{font-size:15px;font-weight:700;color:var(--cy)}
+.mh h2{margin-top:6px}
+.mh p{margin:8px 0 0;color:var(--mute);max-width:70ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:2px;background:var(--line);border:2px solid var(--line)}
+.card{background:var(--bg);padding:16px 18px;display:grid;gap:8px;align-content:start}
+.card .n{font-size:32px;font-weight:800;color:var(--cy);line-height:1}
+.card p{margin:0;color:var(--pki);font-size:15px}
+.card .t{font-size:14px;color:var(--mute)}
+.chip{display:inline-block;padding:3px 9px;font-size:13px;font-weight:700;background:var(--em);color:#fff;justify-self:start}
+.chip.n{background:var(--navy);color:var(--pki)}
+.note{border-left:6px solid var(--em);padding:10px 16px;background:var(--soft);font-size:15px;color:var(--pki)}
+@media(max-width:820px){.s{grid-template-columns:1fr;align-content:start}.tag{justify-content:flex-start}.tag .big{font-size:clamp(38px,11vw,60px)}}
+</style>
+
+<main id="deck" aria-label="Slides">
+
+<!-- 1 Cover -->
+<section class="s" id="start" aria-label="Cover">
+  <div class="tag k">
+    <small>WideWorldImporters BI project · SQL Server 2025 · SSIS</small>
+    <div>
+      <div class="big">Pipeline and star model</div>
+      <p class="lede">From an OLTP database to a star schema in four layers: what each step does and how the facts and dimensions fit together.</p>
+    </div>
+    <small>Use ← → or the buttons below. Click a layer to see what it holds.</small>
+  </div>
+  <div class="body">
+    <style>
+      .flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+      .flow button{border:0;text-align:left;padding:14px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;background:var(--soft);border-top:6px solid var(--line);transition:transform .15s}
+      .flow button:hover{transform:translateY(-3px)}
+      .flow button[aria-pressed=true]{background:var(--em);border-top-color:var(--cy)}
+      .flow b{font-size:19px;font-weight:800}
+      .flow small{font-size:13.5px;color:var(--pki)}
+      .etlbar{grid-column:1/-1}
+      .etlbar button{width:100%;min-height:0;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;border-top:0;border-left:6px solid var(--cy)}
+      .panel{border-left:6px solid var(--cy);background:var(--soft);padding:16px 18px;display:grid;gap:8px}
+      .panel ul{margin:0;padding-left:20px;display:grid;gap:4px;color:var(--pki)}
+      .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:2px;background:var(--line);border:2px solid var(--line)}
+      .kpis div{background:var(--bg);padding:12px 14px}
+      .kpis b{display:block;font-size:clamp(26px,2.6vw,34px);font-weight:800;color:var(--cy);line-height:1.05}
+      .kpis span{font-size:13.5px;color:var(--pki)}
+      @media(max-width:620px){.flow{grid-template-columns:1fr 1fr}.flow button{min-height:96px}}
+    </style>
+    <h2>Four layers, one controller</h2>
+    <div class="flow" role="group" aria-label="Pipeline layers" id="flow"></div>
+    <div class="panel" id="layerPanel" aria-live="polite"></div>
+    <div class="kpis">
+      <div><b>33</b><span>source tables staged</span></div>
+      <div><b>14</b><span>dimensions + 1 bridge</span></div>
+      <div><b>10</b><span>fact tables</span></div>
+      <div><b>25</b><span>rpt views</span></div>
+      <div><b>20</b><span>business questions</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 Batch -->
+<section class="s" id="batch" aria-label="One batch">
+  <div class="tag e">
+    <small>Pipeline 1 of 3</small>
+    <div><div class="big">One batch</div><p class="lede">Open, extract, model, validate, then move the watermarks.</p></div>
+    <small>Section numbers refer to WWI_BI pipeline queries.sql</small>
+  </div>
+  <div class="body">
+    <style>
+      .timeline{display:grid;gap:2px;background:var(--line);border:2px solid var(--line)}
+      .step{display:grid;grid-template-columns:4.2em minmax(0,11em) minmax(0,1fr);gap:14px;background:var(--bg);padding:11px 16px;align-items:start}
+      .step .no{font-weight:800;font-size:19px;color:var(--cy)}
+      .step b{font-weight:800}
+      .step .pk{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+      .step p{margin:0;color:var(--pki);font-size:15px}
+      .step.hi{background:var(--soft)}
+      @media(max-width:700px){.step{grid-template-columns:3.6em minmax(0,1fr)}.step p{grid-column:1/-1}}
+    </style>
+    <h2>Dimensions before facts; watermarks only at the very end</h2>
+    <div class="timeline" id="timeline"></div>
+    <p class="note" style="margin:0">A failed run is marked Failed and simply repeated: the watermarks did not move, so the same delta is extracted again.</p>
+  </div>
+</section>
+
+<!-- 2b Packages -->
+<section class="s full" id="packages" aria-label="SSIS packages">
+  <div class="body">
+    <style>
+      #packages .mh h2{font-size:clamp(24px,2.6vw,34px);max-width:none}
+      #packages .body{gap:12px;padding-top:clamp(20px,2.5vw,36px);padding-bottom:20px}
+      #packages .mh p{max-width:none}
+      .lane .dfs{padding:8px 10px}
+      .master{border:2px solid var(--cy);padding:12px;display:grid;gap:10px}
+      .master>.hd{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+      .master>.hd b{font-size:19px;font-weight:800}
+      .master>.hd span{font-size:13.5px;color:var(--mute)}
+      .mflow{display:grid;grid-template-columns:minmax(0,7em) 1.4em minmax(0,1.45fr) 1.4em minmax(0,1.3fr) 1.4em minmax(0,7em);gap:6px;align-items:stretch}
+      .arr{display:grid;place-items:center;color:var(--cy);font-weight:800;font-size:20px}
+      .task{background:var(--navy);padding:10px 12px;display:grid;align-content:center;gap:4px;font-size:13px;color:var(--pki)}
+      .task b{color:#fff;font-size:14.5px}
+      .col{display:grid;gap:6px;align-content:start}
+      .colh{font-size:12.5px;font-weight:700;color:var(--cy);text-transform:uppercase;letter-spacing:.06em}
+      .stagegrid{display:grid;gap:10px}
+      .lane{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr);border:2px solid var(--cy);background:var(--soft)}
+      .lane .lh{background:var(--cy);color:#04223f;padding:10px 12px;display:grid;align-content:center;gap:2px}
+      .lane .lh .no{font-size:22px;font-weight:800;line-height:1}
+      .lane .lh b{font-size:15px;font-weight:800}
+      .lane .lh span{font-size:12px;font-weight:600}
+      .lane .dfs{padding:10px;align-content:center}
+      .pkg{border:2px solid var(--line);background:var(--soft);padding:10px;display:grid;gap:8px;align-content:start}
+      .pkg .ph{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+      .pkg .ph b{font-size:14px;font-weight:800;overflow-wrap:anywhere}
+      .pkg .ph span{font-size:12px;color:var(--mute);white-space:nowrap}
+      .dfs{display:flex;flex-wrap:wrap;gap:4px}
+      .df{font-size:12px;padding:3px 7px;line-height:1.3}
+      .df.full{background:var(--pk);color:var(--pki)}
+      .df.inc{background:var(--em);color:#fff}
+      .df.app{background:var(--bg);color:var(--cy);outline:1px dashed var(--cy);outline-offset:-1px}
+      .df.sp{background:var(--navy);color:var(--pki)}
+      .pair{display:flex;gap:3px;padding:2px;border:1px solid var(--cy)}
+      .seq{display:grid;gap:2px}
+      #modelPk .pkg{padding:7px 9px;gap:5px}
+      #modelPk .df{font-size:11.5px;padding:2px 6px}
+      .seq .down{text-align:center;color:var(--cy);font-weight:800;line-height:1.1}
+      .duo{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+      .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--pki);align-items:center}
+      .legend i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
+      @media(max-width:1000px){.mflow{grid-template-columns:1fr}.arr{transform:rotate(90deg)}}
+      @media(max-width:560px){.lane,.duo{grid-template-columns:1fr}}
+    </style>
+    <div class="mh">
+      <small>Pipeline · SSIS packages</small>
+      <h2>One master, four stage packages, 33 data flows</h2>
+      <p>Each box is a package; each small box inside it is one Data Flow (stage) or one Execute SQL step (model).</p>
+    </div>
+    <div class="master">
+      <div class="hd"><b>00_Master.dtsx</b><span>Execute Package Tasks · parameters pLoadMode, pBatchDate, pSnapshotStartDate</span></div>
+      <div class="mflow">
+        <div class="task"><b>etl.StartBatch</b>Execute SQL · new LoadBatchID and frozen upper bounds</div>
+        <div class="arr" aria-hidden="true">→</div>
+        <div class="col"><span class="colh">Extract · 4 packages in parallel</span><div class="stagegrid" id="stagePk"></div></div>
+        <div class="arr" aria-hidden="true">→</div>
+        <div class="col"><span class="colh">Model · in order</span><div class="seq" id="modelPk"></div></div>
+        <div class="arr" aria-hidden="true">→</div>
+        <div class="task"><b>etl.EndBatch</b>Execute SQL · move watermarks, mark Succeeded</div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--pk)"></i>Full reload</span>
+        <span><i style="background:var(--em)"></i>Incremental</span>
+        <span><i style="border:1px solid var(--cy)"></i>Header/line pair</span>
+        <span><i style="outline:1px dashed var(--cy);outline-offset:-1px"></i>Append-only</span>
+        <span><i style="background:var(--navy)"></i>Execute SQL step</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 Stage -->
+<section class="s" id="stage" aria-label="Stage patterns">
+  <div class="tag p">
+    <small>Pipeline 2 of 3</small>
+    <div><div class="big">stage</div><p class="lede">A working copy of the source: same names and types, no keys, no rules, no joins.</p></div>
+    <small>33 tables · stage.&lt;Schema&gt;_&lt;Table&gt;</small>
+  </div>
+  <div class="body">
+    <h2>Four ways to land a table in stage</h2>
+    <div class="cards">
+      <div class="card"><span class="chip">Full reload</span><span class="n">19</span><p>Small master data, truncated and reloaded every run. Cheaper than tracking changes.</p><span class="t">Customers, StockItems, Suppliers, Cities, People, categories, methods, types…</span></div>
+      <div class="card"><span class="chip">Incremental</span><span class="n">12</span><p>Only rows changed since the watermark: <code>LastEditedWhen</code> (9 tables) or <code>ValidTo</code> for the 3 history tables.</p><span class="t">Orders, Invoices, transactions, stock movements, Customers_Archive…</span></div>
+      <div class="card"><span class="chip">Header/line pairs</span><span class="n">3</span><p>A header comes along when one of its lines changed, and all lines come when the header changed. No line reaches stage without its header.</p><span class="t">Orders + OrderLines · Invoices + InvoiceLines · PurchaseOrders + PurchaseOrderLines</span></div>
+      <div class="card"><span class="chip">Append-only</span><span class="n">2</span><p>Sensor readings are never truncated: the hourly fact re-aggregates whole hours and needs every reading of each hour.</p><span class="t">ColdRoomTemperatures_Archive (≈6.8 M rows) · VehicleTemperatures</span></div>
+    </div>
+    <p class="note" style="margin:0">Left out of stage: photos, passwords, JSON settings, geography borders, free-text comments, phone and e-mail, address lines, bank details.</p>
+  </div>
+</section>
+
+<!-- 4 Control -->
+<section class="s" id="control" aria-label="Control tables">
+  <div class="tag k">
+    <small>Pipeline 3 of 3</small>
+    <div><div class="big">etl</div><p class="lede">Four tables make the pipeline auditable, restartable and configurable.</p></div>
+    <small>No business data: only facts about the pipeline itself</small>
+  </div>
+  <div class="body">
+    <h2>What ran, how far it read, and with which settings</h2>
+    <div class="cards">
+      <div class="card"><span class="chip n">etl.LoadBatch</span><h3>One row per run</h3><p>Mode (Full or Incremental), status (Running, Succeeded, Failed) and two upper bounds frozen at start: local time for <code>LastEditedWhen</code>, UTC for temporal <code>ValidTo</code>.</p></div>
+      <div class="card"><span class="chip n">etl.LoadLog</span><h3>One row per step</h3><p>Package, target table, rows read, inserted, updated, deleted, status and error message.</p></div>
+      <div class="card"><span class="chip n">etl.Watermark</span><h3>Where the last good run stopped</h3><p>14 incremental tables. Read as the lower bound; moved to the batch upper bound only when the whole batch succeeds.</p></div>
+      <div class="card"><span class="chip n">etl.Parameter</span><h3>Settings without code</h3><p>Snapshot start (2000-01-01) and temperature thresholds: 0–5 °C cold room, 1–5 °C vans, warning above 4.5 °C, critical above 8 °C.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Star model -->
+<section class="s full" id="model" aria-label="Star model">
+  <div class="body">
+    <style>
+      .model{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:20px;align-items:start}
+      .facts{display:grid;gap:2px;background:var(--line);border:2px solid var(--line)}
+      .facts button{border:0;background:var(--bg);text-align:left;padding:9px 12px;min-height:44px;display:grid;gap:1px;font-size:15px}
+      .facts button span{font-size:12.5px;color:var(--mute)}
+      .facts button[aria-pressed=true]{background:var(--em)}
+      .facts button[aria-pressed=true] span{color:#fff}
+      .stagebox{display:grid;gap:14px}
+      .svgwrap{overflow-x:auto;border:2px solid var(--line);background:var(--soft)}
+      #star{display:block;width:100%;min-width:620px;height:auto;max-height:52vh}
+      #star .lk{stroke:var(--line);stroke-width:2.5}
+      #star .dim rect{fill:var(--pk)}
+      #star .dim text{fill:var(--pki);font:700 15px "Schibsted Grotesk",system-ui,sans-serif}
+      #star .dim .scd{fill:var(--cy);font:500 12.5px "Schibsted Grotesk",system-ui,sans-serif}
+      #star .role{fill:var(--mute);font:500 13px "Schibsted Grotesk",system-ui,sans-serif;paint-order:stroke;stroke:var(--soft);stroke-width:6px;stroke-linejoin:round}
+      #star .fact rect{fill:var(--em)}
+      #star .fact text{fill:#fff;font:800 19px "Schibsted Grotesk",system-ui,sans-serif}
+      #star .fact .g{font:500 13px "Schibsted Grotesk",system-ui,sans-serif}
+      #star .br rect{fill:var(--navy);stroke:var(--cy);stroke-dasharray:5 4}
+      #star .br text{fill:var(--pki);font:600 13.5px "Schibsted Grotesk",system-ui,sans-serif}
+      .detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+      .box{border:2px solid var(--line);padding:14px 16px;display:grid;gap:8px;align-content:start}
+      .box h3{font-size:15px;color:var(--mute);font-weight:700}
+      .ms{display:grid;gap:5px}
+      .ms div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;font-size:14.5px}
+      .ms i{font-style:normal;font-size:12px;font-weight:700;padding:2px 7px}
+      .ms .A{background:var(--em);color:#fff}.ms .S{background:var(--navy);color:var(--cy)}.ms .N{background:var(--pk);color:var(--pki)}.ms .F{color:var(--mute);border:1px solid var(--line)}
+      .qs{display:grid;gap:4px;font-size:14px;color:var(--pki)}
+      .qs b{color:var(--cy)}
+      @media(max-width:860px){.model{grid-template-columns:1fr}.facts{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}}
+    </style>
+    <div class="mh">
+      <small>Dimensional model 1 of 3</small>
+      <h2>Ten facts, each with a declared grain, sharing one set of dimensions</h2>
+      <p>Pick a fact to draw its star: the dimensions it uses and the role of each link, its measures and the questions it answers. Measures: <b>A</b> additive · <b>S</b> semi-additive (never sum across days) · <b>N</b> non-additive · <b>F</b> flag.</p>
+    </div>
+    <div class="model">
+      <div class="facts" role="group" aria-label="Fact tables" id="factList"></div>
+      <div class="stagebox">
+        <div class="svgwrap"><svg id="star" viewBox="0 0 900 540" role="img" aria-label="Star diagram of the selected fact"></svg></div>
+        <div class="detail" id="factDetail" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Bus matrix -->
+<section class="s full" id="bus" aria-label="Bus matrix">
+  <div class="body">
+    <style>
+      .scroll{overflow-x:auto}
+      table.bus{border-collapse:collapse;width:100%;min-width:900px;font-size:14px}
+      .bus th,.bus td{border:1px solid var(--line);padding:9px 9px;text-align:center}
+      .bus thead th{background:var(--navy);font-weight:700;vertical-align:bottom}
+      .bus tbody th{text-align:left;font-weight:700;background:var(--soft);white-space:nowrap}
+      .bus td.on{background:var(--em);color:#fff;font-weight:700}
+      .bus td.on.multi{background:var(--cy);color:#04223f}
+      .bus tbody tr:hover th{color:var(--cy)}
+    </style>
+    <div class="mh">
+      <small>Dimensional model 2 of 3</small>
+      <h2>Date and Stock Item tie the model together</h2>
+      <p>Which dimension each fact uses. A number means the dimension plays several roles in that fact (for example order, expected and picking dates). Hover a cell to see the roles.</p>
+    </div>
+    <div class="scroll"><table class="bus" id="busTable"></table></div>
+  </div>
+</section>
+
+<!-- 7 Dimensions -->
+<section class="s full" id="dimensions" aria-label="Dimensions">
+  <div class="body">
+    <style>
+      table.dims{border-collapse:collapse;width:100%;font-size:14.5px}
+      .dims th,.dims td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+      .dims thead th{color:var(--mute);font-weight:700;font-size:13.5px;border-bottom:2px solid var(--line)}
+      .dims td:first-child{font-weight:800;white-space:nowrap}
+      .dims .s2{color:var(--cy);font-weight:700}
+      @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;font-size:13px}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+    </style>
+    <div class="mh">
+      <small>Dimensional model 3 of 3</small>
+      <h2>Three dimensions keep history; the rest are overwritten</h2>
+      <p>Customer, Stock Item and Supplier take their versions from the source temporal tables, so a sale finds the customer, price and supplier valid on its date. Every dimension has an Unknown member with key −1.</p>
+    </div>
+    <table class="dims stack" id="dimTable"></table>
+  </div>
+</section>
+
+<!-- 8 Rules -->
+<section class="s" id="rules" aria-label="Rules">
+  <div class="tag e">
+    <small>Keeping it correct</small>
+    <div><div class="big">Six rules</div><p class="lede">What keeps the numbers in Power BI equal to the source.</p></div>
+    <small>Checked every batch by 90_Validate</small>
+  </div>
+  <div class="body">
+    <style>
+      .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+      .rule{border-left:6px solid var(--em);background:var(--soft);padding:14px 16px;display:grid;gap:6px;align-content:start}
+      .rule p{margin:0;color:var(--pki);font-size:14.5px}
+      pre{margin:0;background:var(--navy);color:var(--ink);padding:10px 12px;overflow-x:auto;font:13px/1.5 ui-monospace,Consolas,monospace}
+    </style>
+    <div class="rules">
+      <div class="rule"><h3>History lookup by day</h3><p>Each SCD2 version gets a day range; the first starts in 1900, so older facts still find a key.</p><pre>ON c.CustomerID = s.CustomerID
+AND s.InvoiceDate BETWEEN
+    c.RowStartDate AND c.RowEndDate</pre></div>
+      <div class="rule"><h3>Nothing is dropped</h3><p>A missing match becomes key −1 (Unknown), so totals still reconcile. Validation counts −1 keys per fact and role.</p></div>
+      <div class="rule"><h3>Two special dates</h3><p>Keys are <code>yyyymmdd</code>; 19000101 = unknown, 99991231 = "not yet", used until a milestone happens.</p></div>
+      <div class="rule"><h3>Idempotent steps</h3><p>Upserts on the grain key, windowed rebuilds in a transaction, insert-only facts de-duplicated. Reruns give the same result.</p></div>
+      <div class="rule"><h3>Snapshots stop at the data horizon</h3><p>Daily snapshots end on the last day with source activity (2016-10-18), not today.</p></div>
+      <div class="rule"><h3>Validate before watermarks</h3><p>Revenue by month and final stock must match the source, versions may not overlap, each grain must be unique.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<style>
+nav.bar{display:flex;align-items:center;gap:12px;padding:10px max(16px,3vw);border-top:2px solid var(--line);background:var(--bg)}
+nav.bar button{min-height:44px;min-width:44px;padding:0 16px;border:2px solid var(--line);background:var(--bg);font-weight:700}
+nav.bar button:disabled{opacity:.35;cursor:default}
+#dots{flex:1;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#dots button{min-width:0;min-height:0;width:28px;height:28px;padding:0;border:0;background:transparent;display:grid;place-items:center}
+#dots button::after{content:"";width:10px;height:10px;background:var(--line)}
+#dots button[aria-current=true]::after{background:var(--cy);width:22px}
+#count{font-size:14px;font-weight:700;white-space:nowrap}
+</style>
+<nav class="bar" aria-label="Slide navigation">
+  <button id="prev" type="button" aria-label="Previous slide">←</button>
+  <div id="dots"></div>
+  <span id="count"></span>
+  <button id="next" type="button" aria-label="Next slide">→</button>
+</nav>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- Layers ---------- */
+const layers=[
+ {id:"src",t:"Source",s:"WideWorldImporters on SQLEXPRESS",h:"Source: the transactional database",li:["31 operational and master tables plus 17 _Archive history tables; 33 of them feed the BI model.","Read only, by SSIS OLE DB Sources with parameterised queries.","Data from 2013-01-01 to 2016-10-18; sensors from late 2015."]},
+ {id:"stage",t:"stage",s:"33 tables, raw copy",h:"stage: a working copy of the source",li:["One table per source table: stage.<Schema>_<Table>.","Same columns and types; non-analytical columns left out.","Full reload, incremental delta, header/line pairs, or append-only for sensors.","Written by SSIS data flows; read only by the load steps."]},
+ {id:"dw",t:"dw",s:"14 dimensions, 1 bridge, 10 facts",h:"dw: the dimensional model and the source of truth",li:["Surrogate keys, Unknown member −1, SCD2 history for Customer, Stock Item and Supplier.","Facts with a declared grain: 6 transaction, 1 accumulating snapshot, 3 periodic snapshots.","Built by set-based T-SQL (MERGE, windowed rebuilds) called from SSIS Execute SQL Tasks.","Every row carries LoadBatchID and LoadedAt."]},
+ {id:"rpt",t:"rpt",s:"25 views",h:"rpt: the stable interface",li:["One view per dimension, bridge and fact.","Hides lineage and technical columns; exposes durable keys for 'as today' analysis.","Role rpt_reader has SELECT on this schema only."]},
+ {id:"pbi",t:"Power BI",s:"semantic model",h:"Power BI: the semantic model",li:["Imports the rpt views at the same grain as dw.","One Date table with inactive relationships for secondary date roles.","Ratios and semi-additive measures (balances, stock) as DAX measures."]},
+ {id:"etl",t:"etl",s:"LoadBatch · LoadLog · Watermark · Parameter",h:"etl: controls every step",li:["Opens and closes each batch and freezes its upper bounds.","Logs every step with row counts and errors.","Stores watermarks and settings such as temperature thresholds."],wide:1}];
+const flow=document.getElementById("flow"),panel=document.getElementById("layerPanel");
+flow.innerHTML=layers.filter(l=>!l.wide).map(l=>`<button type="button" data-l="${l.id}"><b>${esc(l.t)}</b><small>${esc(l.s)}</small></button>`).join("")+
+ `<div class="etlbar">${layers.filter(l=>l.wide).map(l=>`<button type="button" data-l="${l.id}"><b>${esc(l.t)}</b><small>${esc(l.s)} · controls every layer</small></button>`).join("")}</div>`;
+const showLayer=id=>{const l=layers.find(x=>x.id===id);flow.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===id));
+ panel.innerHTML=`<h3>${esc(l.h)}</h3><ul>${l.li.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;};
+flow.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>showLayer(b.dataset.l)));
+showLayer("dw");
+
+/* ---------- Batch timeline ---------- */
+const steps=[
+ ["10","Start batch","00_Master","Create the Running batch, choose Full or Incremental, freeze UpperBoundLocal and UpperBoundUtc."],
+ ["11–12","Extract to stage","10–13_Stage_*","Each table is read between its watermark and the batch upper bound and lands in stage."],
+ ["20","Calendar and time","20_Dim_Static","DimDate 2000-01-01 to 2026-12-31 plus two special days; DimTime with 24 hours."],
+ ["21","SCD1 dimensions","21_Dim_Reference","MERGE city, employee, methods, types, package types, stock groups, deals and sensors."],
+ ["22","SCD2 dimensions","22_Dim_History","Versions of Customer, Stock Item and Supplier from current + _Archive; day ranges; bridge."],
+ ["30","Transaction facts","30_Fact_Transaction","Resolve keys by date and upsert on the grain key."],
+ ["31","Accumulating snapshot","31_Fact_Accumulating","New orders, invoice and delivery milestones, lags and on-time flags."],
+ ["32","Periodic snapshots","32_Fact_Snapshot","Daily balances and stock for the touched window; touched sensor hours."],
+ ["90","Validate","90_Validate","Revenue and stock vs source, SCD2 overlaps, grain, Unknown keys."],
+ ["99","Close batch","etl.EndBatch","Move all watermarks and mark Succeeded in one transaction."]];
+document.getElementById("timeline").innerHTML=steps.map((s,i)=>`<div class="step${i===0||i===9?" hi":""}"><span class="no">${esc(s[0])}</span><div><b>${esc(s[1])}</b><span class="pk">${esc(s[2])}</span></div><p>${esc(s[3])}</p></div>`).join("");
+
+/* ---------- Model data ---------- */
+const DIMS={
+ Date:{scd:"Static",bk:"DateKey (yyyymmdd)",n:"9 862 days (2000-01-01 to 2026-12-31) + Unknown and Not yet. Calendar = fiscal year."},
+ Time:{scd:"Static",bk:"TimeKey (0–23)",n:"One row per hour with a day part. Used only by the temperature fact."},
+ Customer:{scd:"SCD2",bk:"CustomerID",n:"Versions from Customers + Customers_Archive. Category, buying group, delivery city, territory and country flattened in."},
+ "Stock Item":{scd:"SCD2",bk:"StockItemID",n:"Versions from StockItems + StockItems_Archive. Price, tax rate, colour, packages, chiller flag."},
+ Supplier:{scd:"SCD2",bk:"SupplierID",n:"Versions from Suppliers + Suppliers_Archive, with category and location."},
+ Employee:{scd:"SCD1",bk:"PersonID",n:"People flagged IsEmployee. Plays salesperson and picker roles."},
+ City:{scd:"SCD1",bk:"CityID",n:"City, state/province, sales territory and country in one row."},
+ "Delivery Method":{scd:"SCD1",bk:"DeliveryMethodID",n:"Small lookup."},
+ "Payment Method":{scd:"SCD1",bk:"PaymentMethodID",n:"Small lookup."},
+ "Transaction Type":{scd:"SCD1",bk:"TransactionTypeID",n:"Invoice, payment, stock receipt, stock issue…"},
+ "Package Type":{scd:"SCD1",bk:"PackageTypeID",n:"Small lookup."},
+ "Stock Group":{scd:"SCD1",bk:"StockGroupID",n:"Linked to Stock Item through BridgeStockItemGroup (many-to-many)."},
+ "Special Deal":{scd:"SCD1",bk:"SpecialDealID",n:"Promotions with their filters; −1 = No deal. Matched to sales by rule."},
+ Sensor:{scd:"SCD1",bk:"SensorCode",n:"Cold room and vehicle sensors with range, warning and critical thresholds."}};
+const FACTS=[
+ {n:"FactSale",type:"Transaction",grain:"one invoice line",dims:[["Date","Invoice date"],["Customer","Customer"],["Customer","Bill-to customer"],["Stock Item",""],["Employee","Salesperson"],["City","Delivery city"],["Delivery Method",""],["Package Type",""],["Special Deal",""]],bridge:1,
+  m:[["Quantity","A"],["TotalExcludingTax","A"],["TaxAmount","A"],["TotalIncludingTax","A"],["Profit","A"],["UnitPrice","N"],["TaxRate","N"],["IsCreditNote","F"]],q:[1,2,3,4,5,20],load:"Upsert on InvoiceLineID; promotion matched by rule."},
+ {n:"FactOrderLine",type:"Transaction",grain:"one order line",dims:[["Date","Order date"],["Date","Expected delivery"],["Date","Picking completed"],["Customer",""],["Stock Item",""],["Employee","Salesperson"],["Employee","Picker"],["Package Type",""]],
+  m:[["OrderedQuantity","A"],["PickedQuantity","A"],["UnfilledQuantity","A"],["OrderValueExcludingTax","A"],["UnitPrice","N"],["TaxRate","N"],["IsBackorder","F"],["HasBackorder","F"]],q:[6,7],load:"Upsert on OrderLineID; HasBackorder recomputed over the whole fact."},
+ {n:"FactOrderFulfilment",type:"Accumulating snapshot",grain:"one order, from order to delivery",dims:[["Date","Order"],["Date","Picking completed"],["Date","Invoice"],["Date","Expected delivery"],["Date","Confirmed delivery"],["Customer",""],["Employee","Salesperson"],["Delivery Method",""],["City","Delivery city"]],
+  m:[["OrderLineCount","A"],["OrderedQuantity","A"],["PickedQuantity","A"],["DaysOrderToPicking","N"],["DaysPickingToInvoice","N"],["DaysInvoiceToDelivery","N"],["DaysOrderToDelivery","N"],["IsDelivered","F"],["IsOnTime","F"]],q:[8,9],load:"Row created with the order and updated as milestones happen."},
+ {n:"FactCustomerTransaction",type:"Transaction",grain:"one customer transaction",dims:[["Date","Transaction date"],["Date","Finalization date"],["Customer",""],["Transaction Type",""],["Payment Method",""]],
+  m:[["AmountExcludingTax","A"],["TaxAmount","A"],["TransactionAmount","A"],["OutstandingBalance","S"],["DaysToFinalize","N"],["PaymentDaysAgreed","N"],["IsFinalized","F"]],q:[10],load:"Upsert on CustomerTransactionID."},
+ {n:"FactCustomerBalanceDaily",type:"Periodic snapshot",grain:"one customer × day",dims:[["Date","Snapshot day"],["Customer","Version valid that day"]],
+  m:[["OutstandingBalance","S"],["Balance0To30","S"],["Balance31To60","S"],["Balance61To90","S"],["BalanceOver90","S"],["CreditLimit","N"],["IsOverCreditLimit","F"]],q:[11,12],load:"Window rebuilt from open items expanded over the days they stayed open."},
+ {n:"FactPurchaseLine",type:"Transaction",grain:"one purchase order line",dims:[["Date","Order date"],["Date","Expected delivery"],["Date","Last receipt"],["Supplier",""],["Stock Item",""],["Package Type",""],["Delivery Method",""]],
+  m:[["OrderedOuters","A"],["ReceivedOuters","A"],["OutstandingOuters","A"],["ExpectedLineCost","A"],["ExpectedUnitPricePerOuter","N"],["ExpectedUnitCost","N"],["LeadTimeDays","N"],["DelayDays","N"],["IsLate","F"]],q:[14,15],load:"Upsert on PurchaseOrderLineID."},
+ {n:"FactSupplierTransaction",type:"Transaction",grain:"one supplier transaction",dims:[["Date","Transaction date"],["Date","Finalization date"],["Supplier",""],["Transaction Type",""],["Payment Method",""]],
+  m:[["AmountExcludingTax","A"],["TaxAmount","A"],["TransactionAmount","A"],["OutstandingBalance","S"],["IsFinalized","F"]],q:[13],load:"Upsert on SupplierTransactionID."},
+ {n:"FactStockMovement",type:"Transaction",grain:"one stock movement",dims:[["Date",""],["Stock Item",""],["Transaction Type",""],["Customer","Issues"],["Supplier","Receipts"]],
+  m:[["Quantity","A"],["QuantityIn","A"],["QuantityOut","A"]],q:[18],load:"Insert only, de-duplicated on StockItemTransactionID."},
+ {n:"FactStockDaily",type:"Periodic snapshot",grain:"one stock item × day",dims:[["Date","Snapshot day"],["Stock Item","Version valid that day"]],
+  m:[["QuantityOnHand","S"],["StockValueAtLastCost","S"],["UnitsIn","A"],["UnitsOut","A"],["UnitsSold","A"],["ReorderLevel","N"],["TargetStockLevel","N"],["IsBelowReorderLevel","F"]],q:[16,17],load:"Opening stock + running sum of movements; window rebuilt."},
+ {n:"FactTemperatureHourly",type:"Periodic snapshot (aggregate)",grain:"one sensor × hour",dims:[["Date",""],["Time","Hour"],["Sensor",""]],
+  m:[["ReadingCount","A"],["WarningCount","A"],["OutOfRangeCount","A"],["CriticalCount","A"],["SumTemperature","A"],["MinTemperature","N"],["MaxTemperature","N"]],q:[19],load:"Touched (sensor, hour) pairs re-aggregated from all readings."}];
+const QTEXT={1:"Revenue & profit by month, category, territory",2:"Most and least profitable items",3:"Salesperson performance",4:"Buying groups vs independents",5:"Effect of promotions",6:"Backorder rate",7:"Fill rate",8:"Order cycle time",9:"On-time delivery",10:"Collection period vs terms",11:"Month-end receivables aging",12:"Customers over credit limit",13:"Supplier spend",14:"Supplier lead time",15:"Purchase cost trend",16:"Month-end stock and turnover",17:"Below reorder point, days of cover",18:"Units in and out by type",19:"Cold chain out of range",20:"Price changes vs volume"};
+
+/* ---------- Star ---------- */
+const factList=document.getElementById("factList"),svg=document.getElementById("star"),det=document.getElementById("factDetail");
+factList.innerHTML=FACTS.map((f,i)=>`<button type="button" data-i="${i}">${esc(f.n)}<span>${esc(f.type)} · ${esc(f.grain)}</span></button>`).join("");
+const drawStar=i=>{
+  const f=FACTS[i];factList.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i===i));
+  const g=[];f.dims.forEach(([d,r])=>{let x=g.find(y=>y.d===d);if(!x){x={d,r:[]};g.push(x)}if(r)x.r.push(r)});
+  const W=900,H=540,cx=W/2,cy=H/2,rx=330,ry=205,n=g.length;let s="";
+  const pos=g.map((x,k)=>{const a=-Math.PI/2+2*Math.PI*k/n;return{x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a)}});
+  g.forEach((x,k)=>{const p=pos[k];s+=`<line class="lk" x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}"/>`;});
+  g.forEach((x,k)=>{const p=pos[k];if(x.r.length){const lx=cx+(p.x-cx)*.55,ly=cy+(p.y-cy)*.55;
+    x.r.forEach((r,j)=>{s+=`<text class="role" x="${lx}" y="${ly+(j-(x.r.length-1)/2)*16+4}" text-anchor="middle">${esc(r)}</text>`;});}});
+  s+=`<g class="fact"><rect x="${cx-135}" y="${cy-44}" width="270" height="88"/><text x="${cx}" y="${cy-6}" text-anchor="middle">${esc(f.n)}</text><text class="g" x="${cx}" y="${cy+20}" text-anchor="middle">${esc(f.grain)}</text></g>`;
+  g.forEach((x,k)=>{const p=pos[k],w=Math.max(120,x.d.length*9+40),D=DIMS[x.d];
+    s+=`<g class="dim"><rect x="${p.x-w/2}" y="${p.y-26}" width="${w}" height="52"/><text x="${p.x}" y="${p.y-3}" text-anchor="middle">${esc(x.d)}</text><text class="scd" x="${p.x}" y="${p.y+16}" text-anchor="middle">${esc(D.scd)}</text></g>`;
+    if(f.bridge&&x.d==="Stock Item"){const bx=Math.min(W-90,p.x+150),by=p.y;s+=`<line class="lk" x1="${p.x+w/2}" y1="${p.y}" x2="${bx-80}" y2="${by}" style="stroke-dasharray:5 4"/><g class="br"><rect x="${bx-80}" y="${by-22}" width="160" height="44"/><text x="${bx}" y="${by+5}" text-anchor="middle">Bridge → Stock Group</text></g>`;}
+  });
+  svg.innerHTML=s;
+  det.innerHTML=`<div class="box"><h3>Grain and load</h3><p style="margin:0"><b>${esc(f.type)}</b>: ${esc(f.grain)}.</p><p style="margin:0;color:var(--pki)">${esc(f.load)}</p></div>
+   <div class="box"><h3>Measures</h3><div class="ms">${f.m.map(([m,t])=>`<div><span>${esc(m)}</span><i class="${t}">${t}</i></div>`).join("")}</div></div>
+   <div class="box"><h3>Business questions</h3><div class="qs">${f.q.map(q=>`<div><b>Q${q}</b> · ${esc(QTEXT[q])}</div>`).join("")}</div></div>`;
+};
+factList.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>drawStar(+b.dataset.i)));
+drawStar(0);
+
+/* ---------- Bus matrix ---------- */
+const dimOrder=Object.keys(DIMS),short=n=>n.replace("Fact","");
+const usesDim=(f,d)=>f.dims.filter(x=>x[0]===d).length+(d==="Stock Group"&&f.bridge?1:0);
+let t=`<thead><tr><th style="text-align:left">Fact \\ Dimension</th>${dimOrder.map(d=>`<th>${esc(d)}</th>`).join("")}</tr></thead><tbody>`;
+FACTS.forEach(f=>{t+=`<tr><th>${esc(short(f.n))}</th>`+dimOrder.map(d=>{const c=usesDim(f,d);
+  return c?`<td class="on${c>1?" multi":""}" title="${esc(f.dims.filter(x=>x[0]===d).map(x=>x[1]||d).join(", ")||"via bridge")}">${c>1?c:"✓"}</td>`:"<td></td>"}).join("")+"</tr>";});
+t+=`<tr><th>Facts using it</th>${dimOrder.map(d=>`<td style="font-weight:800;color:var(--cy)">${FACTS.filter(f=>usesDim(f,d)).length}</td>`).join("")}</tr></tbody>`;
+document.getElementById("busTable").innerHTML=t;
+
+/* ---------- Dimension catalogue ---------- */
+const used=d=>FACTS.filter(f=>usesDim(f,d)).map(f=>short(f.n)).join(", ");
+document.getElementById("dimTable").innerHTML=`<thead><tr><th>Dimension</th><th>History</th><th>Business key</th><th>Notes</th><th>Used by</th></tr></thead><tbody>`+
+ dimOrder.map(d=>{const D=DIMS[d];return `<tr><td data-l="Dimension">dw.Dim${esc(d.replace(/ /g,""))}</td><td data-l="History"${D.scd==="SCD2"?' class="s2"':""}>${esc(D.scd)}</td><td data-l="Business key"><code>${esc(D.bk)}</code></td><td data-l="Notes">${esc(D.n)}</td><td data-l="Used by">${esc(used(d))}</td></tr>`}).join("")+"</tbody>";
+
+/* ---------- SSIS packages ---------- */
+const STG=[
+ ["10_Stage_Application",[["full","Cities"],["full","StateProvinces"],["full","Countries"],["full","People"],["full","DeliveryMethods"],["full","PaymentMethods"],["full","TransactionTypes"]]],
+ ["11_Stage_Sales",[["pair",["Orders","OrderLines"]],["pair",["Invoices","InvoiceLines"]],["inc","CustomerTransactions"],["inc","Customers_Archive"],["full","Customers"],["full","CustomerCategories"],["full","BuyingGroups"],["full","SpecialDeals"]]],
+ ["12_Stage_Purchasing",[["pair",["PurchaseOrders","PurchaseOrderLines"]],["inc","SupplierTransactions"],["inc","Suppliers_Archive"],["full","Suppliers"],["full","SupplierCategories"]]],
+ ["13_Stage_Warehouse",[["inc","StockItemTransactions"],["inc","StockItems_Archive"],["app","ColdRoomTemperatures_Archive"],["app","VehicleTemperatures"],["full","StockItems"],["full","StockItemStockGroups"],["full","StockGroups"],["full","StockItemHoldings"],["full","Colors"],["full","PackageTypes"]]]];
+const nTab=it=>it.reduce((a,x)=>a+(x[0]==="pair"?2:1),0);
+document.getElementById("stagePk").innerHTML=STG.map(([p,it])=>{const m=p.match(/^(\d+)_Stage_(.+)$/);return `<div class="lane"><div class="lh"><span class="no">${m[1]}</span><b>${esc(m[2])}</b><span>${nTab(it)} data flows</span></div><div class="dfs">${
+  it.map(x=>x[0]==="pair"?`<span class="pair">${x[1].map(n=>`<span class="df inc">${esc(n)}</span>`).join("")}</span>`:`<span class="df ${x[0]}">${esc(x[1])}</span>`).join("")}</div></div>`}).join("");
+const MOD=[
+ ["20_Dim_Static",["Date","Time"]],
+ ["21_Dim_Reference",["City","Employee","DeliveryMethod","PaymentMethod","TransactionType","PackageType","StockGroup","SpecialDeal","Sensor"]],
+ ["22_Dim_History",["Customer","StockItem","Supplier","Bridge StockItemGroup"]],
+ ["30_Fact_Transaction",["Sale","OrderLine","CustomerTransaction","PurchaseLine","SupplierTransaction","StockMovement"]],
+ [["31_Fact_Accumulating",["OrderFulfilment"]],["32_Fact_Snapshot",["CustomerBalanceDaily","StockDaily","TemperatureHourly"]]],
+ ["90_Validate",["Reconcile with source","Grain and SCD2 checks"]]];
+const box=([p,s])=>`<div class="pkg"><div class="ph"><b>${esc(p)}</b></div><div class="dfs">${s.map(x=>`<span class="df sp">${esc(x)}</span>`).join("")}</div></div>`;
+document.getElementById("modelPk").innerHTML=MOD.map(m=>Array.isArray(m[0])?`<div class="duo">${m.map(box).join("")}</div>`:box(m)).join('<div class="down" aria-hidden="true">↓</div>');
+
+/* ---------- Deck navigation ---------- */
+const deck=document.getElementById("deck"),slides=[...deck.querySelectorAll(".s")],dots=document.getElementById("dots"),cnt=document.getElementById("count"),pv=document.getElementById("prev"),nx=document.getElementById("next");
+dots.innerHTML=slides.map((s,i)=>`<button type="button" aria-label="${esc(s.getAttribute("aria-label"))}" data-i="${i}"></button>`).join("");
+const db=[...dots.children];let idx=0;
+const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));slides[i].scrollIntoView({behavior:"smooth",inline:"start",block:"nearest"});};
+const mark=i=>{idx=i;db.forEach((b,j)=>b.setAttribute("aria-current",j===i));cnt.textContent=`${i+1} / ${slides.length}`;pv.disabled=i===0;nx.disabled=i===slides.length-1;
+  try{history.replaceState(null,"","#"+slides[i].id)}catch(e){}};
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&e.intersectionRatio>.6)mark(slides.indexOf(e.target));},{root:deck,threshold:[.6]});
+slides.forEach(s=>io.observe(s));
+pv.addEventListener("click",()=>go(idx-1));nx.addEventListener("click",()=>go(idx+1));
+db.forEach(b=>b.addEventListener("click",()=>go(+b.dataset.i)));
+document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();go(idx+1)}if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(idx-1)}});
+const start=()=>{const i=slides.findIndex(s=>s.id===location.hash.slice(1));mark(i<0?0:i);if(i>0)slides[i].scrollIntoView({inline:"start",block:"nearest"});};
+start();window.addEventListener("hashchange",()=>{const i=slides.findIndex(s=>s.id===location.hash.slice(1));if(i>=0&&i!==idx)go(i)});
+}
+</script>
+</body>
+</html>

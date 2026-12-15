@@ -1,0 +1,13 @@
+# Visual Studio / SSIS build output and user files
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.ispac
+*.dtproj.user
+# generated deploy script (embeds the .ispac as binary)
+sql/06_deploy_to_ssisdb.sql
+# Python
+__pycache__/
+*.pyc

@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<DTS:ConnectionManager xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:ObjectName="cm_WWI_BI"
+  DTS:DTSID="{F23F25E5-B22A-55EC-A41E-F80C04BC7397}"
+  DTS:CreationName="OLEDB">
+  <DTS:ObjectData>
+    <DTS:ConnectionManager
+      DTS:ConnectRetryCount="1"
+      DTS:ConnectRetryInterval="5"
+      DTS:ConnectionString="Data Source=localhost\DEV;Initial Catalog=WWI_BI;Provider=MSOLEDBSQL19.1;Integrated Security=SSPI;Application Name=WWI_BI_ETL;Auto Translate=False;Use Encryption for Data=Optional;" />
+  </DTS:ObjectData>
+</DTS:ConnectionManager>
