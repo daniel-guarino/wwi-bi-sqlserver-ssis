@@ -287,7 +287,7 @@ Prefer to understand before running? [`sql/walkthrough/`](sql/walkthrough) runs 
 - [Source-to-target mapping](docs/source-table-mapping.xlsx)
 - Interactive presentations, which open in the browser:
   - [WideWorldImporters inside out](https://htmlpreview.github.io/?https://github.com/daniel-guarino/wwi-bi-sqlserver-ssis/blob/main/docs/presentations/wideworldimporters-inside-out.html): the business areas and how data flows between them
-  - [Pipeline and star model](https://htmlpreview.github.io/?https://github.com/daniel-guarino/wwi-bi-sqlserver-ssis/blob/main/docs/presentations/pipeline-and-star-model.html): one batch step by step, the bus matrix and the star of each fact
+  - [Pipeline and star model](https://htmlpreview.github.io/?https://github.com/daniel-guarino/wwi-bi-sqlserver-ssis/blob/main/docs/presentations/pipeline-and-star-model.html): one batch step by step, the bus matrix and the star of each fact, the KPI targets and the Power BI report
 
 ## Roadmap
 
