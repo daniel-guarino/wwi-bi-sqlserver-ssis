@@ -108,6 +108,10 @@ flowchart TB
     S -. OnError .-> X["etl.usp_FailBatch<br/>batch = Failed, watermarks unchanged"]
 ```
 
+The same flow, as built in Visual Studio (`00_Master.dtsx`):
+
+<p align="center"><img src="images/00_master_control_flow.png" alt="00_Master control flow in Visual Studio: start batch, four stage packages in parallel, dimensions, facts, validation and end batch" width="820"></p>
+
 Each source table has its own Sequence Container: **Begin extract** (empty the stage table, read the extraction window) → **Data Flow** (OLE DB source to fast-load destination) → **End extract** (log the row count). The containers have no constraints between them, so SSIS runs them in parallel.
 
 ## Dimensional model
@@ -206,6 +210,7 @@ Rows after the first Full load, from 2013-01-01 to 2016-10-18 of simulated activ
 ## Repository layout
 
 ```
+├── images/                       screenshots of the SSIS packages
 ├── docs/
 │   ├── business-briefing.md          20 business questions, sources and grain
 │   ├── ssis-pipeline-design.md       architecture, layers, load patterns, validation, deployment
